@@ -1,0 +1,25 @@
+/* Dialogs: share, about, donations and notices. */
+dialog { width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 28px; background: var(--s); color: var(--ink); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .45); overflow: auto; }
+dialog[open] { animation: appear .25s ease; }
+dialog::backdrop { background: rgba(20, 22, 30, .42); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+@keyframes appear { from { opacity: 0; } }
+dialog .card { position: relative; padding: 28px 24px 24px; }
+dialog .center { text-align: center; }
+dialog .center > .icon { width: 38px; height: 38px; color: var(--accent-text); }
+dialog .x { position: absolute; top: 14px; right: 14px; }
+dialog h3 { margin: 4px 48px 8px 0; font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1.1; }
+dialog .center h3 { margin-right: 0; }
+dialog p { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.qr { width: 184px; height: 184px; display: block; margin: 16px auto; padding: 8px; background: #fff; border-radius: 18px; }
+.qr path { fill: #1f1e1d; }
+.link-row { display: flex; gap: 10px; }
+.link-row input { flex: 1; min-width: 0; padding: 12px 16px; border: 0; border-radius: 999px; background: var(--s); box-shadow: var(--in); font-size: 13px; color: var(--ink-2); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.actions .btn { flex: 1 1 40%; padding-inline: 14px; }
+.actions .icon { width: 19px; height: 19px; }
+dialog .note { margin: 14px 0 0; font-size: 13px; }
+dialog .note:empty { display: none; }
+dialog .warn { color: var(--ink); font-weight: 600; }
+dialog .badge { display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 600; }
+dialog .credit { margin: 20px 0 0; font-size: 12.5px; }
+dialog .credit a { color: inherit; }

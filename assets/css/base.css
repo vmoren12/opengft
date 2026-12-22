@@ -1,0 +1,65 @@
+/* Tokens, reset and shared controls. Colours come from the gift on stage (see App.applyTheme). */
+:root {
+  --stage-top: #cdd5d8;
+  --stage-bottom: #b3bec3;
+  --stage-glow: rgba(255, 248, 236, .55);
+  --ink: #2b2a2c;
+  --accent: #e5173f;
+  --on-accent: #fff;
+  --accent-text: #e5173f;
+  --serif: 'Gloock', Georgia, serif;
+  --sans: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+  --st: env(safe-area-inset-top, 0px);
+  --sb: env(safe-area-inset-bottom, 0px);
+  --sl: env(safe-area-inset-left, 0px);
+  --sr: env(safe-area-inset-right, 0px);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+body {
+  --s: color-mix(in srgb, var(--stage-top) 58%, #fff);
+  --s-hi: color-mix(in srgb, var(--s) 12%, #fff);
+  --s-lo: color-mix(in srgb, var(--stage-bottom) 78%, #40454e);
+  --ink-2: color-mix(in srgb, var(--ink) 78%, var(--s));
+  --up: 3px 3px 8px color-mix(in srgb, var(--s-lo) 50%, transparent), -3px -3px 8px color-mix(in srgb, var(--s-hi) 70%, transparent);
+  --in: inset 2px 2px 6px color-mix(in srgb, var(--s-lo) 55%, transparent), inset -2px -2px 6px var(--s-hi);
+  --float: 0 8px 24px color-mix(in srgb, var(--s-lo) 55%, transparent);
+  font-family: var(--sans);
+  color: var(--ink);
+  background:
+    radial-gradient(110% 70% at 50% 36%, var(--stage-glow), transparent 62%),
+    linear-gradient(180deg, var(--stage-top), var(--stage-bottom)) fixed;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+body[data-dark="1"] { color-scheme: dark; --s: #202a4c; --s-hi: #2d3963; --s-lo: #0d1329; --ink-2: #b9c1da; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button, select, label { -webkit-user-select: none; user-select: none; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sprite { position: absolute; width: 0; height: 0; }
+.icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Buttons: solid shapes that sink when pressed. Nothing slides, stretches or drips. */
+.btn, .pill, .round, .orb, .soft { border: 0; cursor: pointer; background: var(--s); color: var(--ink); box-shadow: var(--up); }
+.btn:active, .pill:active, .round:active, .orb:active, .soft:active { box-shadow: var(--in); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 12px 20px; border-radius: 999px; font-size: 15px; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; }
+.btn-solid { background: var(--accent); color: var(--on-accent); }
+.btn-solid:active { background: color-mix(in srgb, var(--accent) 86%, #000); }
+.pill { min-height: 44px; padding: 0 18px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+.round { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; }
+select.round { appearance: none; -webkit-appearance: none; text-align: center; text-align-last: center; font-size: 13px; font-weight: 600; }
+select.round option { background: var(--s); color: var(--ink); }
+.soft[aria-pressed="true"], .dot[aria-pressed="true"] { box-shadow: var(--in), 0 0 0 2px var(--accent-text); color: var(--accent-text); }
+
+#loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; }
+#loading .icon { width: 40px; height: 40px; opacity: .45; animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .9; } }
+
+#toast { position: fixed; z-index: 14; left: 50%; top: calc(var(--st) + 74px); transform: translateX(-50%); opacity: 0; transition: opacity .25s; background: var(--ink); color: var(--s); border-radius: 999px; padding: 12px 20px; font-size: 14px; font-weight: 500; pointer-events: none; text-align: center; max-width: calc(100vw - 32px); }
+#toast.on { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

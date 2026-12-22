@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>opengft</title>
+  <meta name="description" content="Regals digitals que s'obren amb els dits. Lliure i de codi obert. · Regalos digitales que se abren con los dedos. · Digital gifts you open with your fingers.">
+  <meta name="author" content="vmoren12">
+  <meta name="theme-color" content="#c3cbcf">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="opengft">
+  <meta property="og:title" content="🎁 Tens un regal · Tienes un regalo · You have a gift">
+  <meta property="og:description" content="Estira la cinta, estripa el paper i mira què hi ha a dins.">
+  <meta property="og:url" content="https://vmoren12.github.io/opengft/">
+  <meta property="og:image" content="https://vmoren12.github.io/opengft/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/experience.css">
+  <link rel="stylesheet" href="assets/css/studio.css">
+  <link rel="stylesheet" href="assets/css/dialogs.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+  <link rel="modulepreload" href="vendor/three.module.min.js">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body data-mode="loading" data-phase="bow">
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-fold" viewBox="0 0 16 16"><path d="M1.500 1.500h13v13h-13zM14.500 1.500l-13 13"/><path d="M14.500 1.500v9l-9 4h-4z" fill="currentColor" stroke="none" opacity=".25"/></symbol>
+    <symbol id="i-sound-on" viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.600 7.600 0 0 1 0 11"/></symbol>
+    <symbol id="i-sound-off" viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 7.800v.2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20c-5-3.700-8-7-8-10.600A4.400 4.400 0 0 1 12 7a4.400 4.400 0 0 1 8 2.400C20 13 17 16.300 12 20z"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v10M8 10.500l4 4 4-4M5 19h14"/></symbol>
+    <symbol id="i-again" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.300-5.200L5 9M5 4.500V9h4.500"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4.500 11h15v9h-15zM3.500 7.500h17V11h-17zM12 7.500V20M12 7.500C9 7.500 7.500 6.300 7.500 5S9 3 10 4s2 3.500 2 3.500S13 5 14 4s2.500-.3 2.500 1-1.500 2.500-4.500 2.500z"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 5h10v10M19 5 5 19"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="6" y="3.500" width="12" height="17" rx="2.500"/><path d="M9 8h6M9 11.500h6M9 15h3"/></symbol>
+    <symbol id="i-magic" viewBox="0 0 24 24"><path d="M11 4c.8 4.500 2.500 6.200 7 7-4.500.8-6.200 2.500-7 7-.8-4.500-2.500-6.200-7-7 4.500-.8 6.200-2.500 7-7zM18.500 15.500v5M16 18h5"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M9 12V5.500a1.500 1.500 0 0 1 3 0V11m0-1a1.500 1.500 0 0 1 3 0v1m0 0a1.500 1.500 0 0 1 3 0v4a6 6 0 0 1-6 6c-3 0-4.300-1.500-5.500-3.500L4.300 14a1.500 1.500 0 0 1 2.500-1.600L9 15"/></symbol>
+    <symbol id="i-confetti" viewBox="0 0 32 32"><path d="M6 9l3-2M14 5l1 3M22 8l3 1M9 17l2 3M19 15l-2 3M26 17l-1 3M6 25l3-1M14 24l1 3M22 25l3 1"/></symbol>
+    <symbol id="i-petals" viewBox="0 0 32 32"><path d="M10 6c3 2 3 6 0 8-3-2-3-6 0-8zM21 13c3 2 3 6 0 8-3-2-3-6 0-8zM12 21c3 2 3 6 0 8-3-2-3-6 0-8z"/></symbol>
+    <symbol id="i-stardust" viewBox="0 0 32 32"><path d="M16 5v6M13 8h6M8 17v4M6 19h4M23 18v6M20 21h6"/><path d="M11 27c5 1 12-1 14-7" stroke-dasharray="1 3"/></symbol>
+    <symbol id="i-streamers" viewBox="0 0 32 32"><path d="M5 27c2-4 1-7 4-9s1-6 4-8M27 27c-2-4-1-7-4-9s-1-6-4-8"/><path d="M13 27h6"/></symbol>
+  </svg>
+
+  <div id="loading" role="status" aria-label="opengft"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg><p id="loading-help" hidden></p></div>
+  <canvas id="scene" role="img" tabindex="0" data-t-label="ui.scene"></canvas>
+
+  <header class="chrome">
+    <a class="wordmark" href="./" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-fold"/></svg>opengft</a>
+    <div class="chrome-right">
+      <button id="back-to-studio" class="pill" type="button" hidden data-t="ui.backToStudio"></button>
+      <select id="lang" class="round" data-t-label="ui.language"></select>
+      <button id="sound" class="round" type="button" aria-pressed="true">
+        <svg class="icon on" aria-hidden="true"><use href="#i-sound-on"/></svg>
+        <svg class="icon off" aria-hidden="true"><use href="#i-sound-off"/></svg>
+      </button>
+      <button id="about-open" class="round" type="button" data-t-label="ui.about"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></button>
+    </div>
+  </header>
+
+  <div id="greet" hidden><p id="greet-title"></p><p id="greet-sub"></p></div>
+
+  <div id="ghost" hidden></div>
+  <svg id="ghost-trail" hidden aria-hidden="true"><path d=""/></svg>
+  <div id="bottom">
+    <div id="hint">
+      <div id="hint-text"></div>
+      <button id="onetap" type="button" data-t="ui.oneTap"></button>
+    </div>
+    <button id="create" class="btn btn-solid" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg><span data-t="ui.create"></span></button>
+  </div>
+  <div id="live" class="sr" aria-live="polite"></div>
+
+  <div id="lock" hidden>
+    <p id="lock-title"></p>
+    <div class="clock" role="timer">
+      <div><b data-u="d">0</b><span data-t="lock.days"></span></div>
+      <div><b data-u="h">0</b><span data-t="lock.hours"></span></div>
+      <div><b data-u="m">0</b><span data-t="lock.min"></span></div>
+      <div><b data-u="s">0</b><span data-t="lock.sec"></span></div>
+    </div>
+    <button id="lock-skip" class="btn btn-soft" type="button" hidden data-t="lock.skip"></button>
+  </div>
+
+  <div id="flip-tip" role="status"></div>
+  <div id="final" hidden>
+    <a id="final-cta" href="#" target="_blank" rel="noopener noreferrer"><span id="final-cta-label"></span><svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
+    <div id="final-host"></div>
+    <div class="dock">
+      <div id="final-react">
+        <div id="react">
+          <div class="emos">
+            <button class="emo" type="button" data-t-label="final.love">😍</button>
+            <button class="emo" type="button" data-t-label="final.moved">🥹</button>
+            <button class="emo" type="button" data-t-label="final.wow">🤯</button>
+            <button class="emo" type="button" data-t-label="final.thanks">🫶</button>
+          </div>
+          <button class="orb" id="react-btn" type="button" aria-expanded="false" data-t-label="final.reactLabel"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></button>
+        </div>
+        <span data-t="final.react"></span>
+      </div>
+      <div><button class="orb" id="final-save" type="button" data-t-label="final.saveLabel"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg></button><span data-t="final.save"></span></div>
+      <div><button class="orb" id="final-again" type="button" data-t-label="final.again"><svg class="icon" aria-hidden="true"><use href="#i-again"/></svg></button><span data-t="final.again"></span></div>
+      <div id="final-edit"><button class="orb" id="final-create" type="button" aria-labelledby="final-create-label"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg></button><span id="final-create-label"></span></div>
+    </div>
+  </div>
+
+  <div id="cta-demo" aria-hidden="true"></div>
+
+  <section id="studio" hidden aria-labelledby="studio-title">
+    <h2 id="studio-title" class="sr" data-t="studio.title"></h2>
+    <header>
+      <div class="tabs" role="tablist" data-t-label="studio.parts">
+        <button type="button" role="tab" data-tab="mensaje" aria-selected="true"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg><span data-t="studio.tabs.mensaje"></span></button>
+        <button type="button" role="tab" data-tab="tarjeta" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-card"/></svg><span data-t="studio.tabs.tarjeta"></span></button>
+        <button type="button" role="tab" data-tab="papel" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg><span data-t="studio.tabs.papel"></span></button>
+        <button type="button" role="tab" data-tab="magia" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-magic"/></svg><span data-t="studio.tabs.magia"></span></button>
+      </div>
+      <button id="studio-close" class="round" type="button" data-t-label="studio.close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <form id="studio-form" novalidate autocomplete="off">
+      <div class="scroll">
+        <div class="pane" data-pane="mensaje">
+          <div id="occasions" class="rail" role="group" data-t-label="studio.occasion"></div>
+          <div class="field-row">
+            <div class="field"><label for="f-to" data-t="studio.to"></label><input id="f-to" name="to" maxlength="32" enterkeyhint="next" data-t-placeholder="studio.toPh"></div>
+            <div class="field"><label for="f-from" data-t="studio.from"></label><input id="f-from" name="from" maxlength="32" enterkeyhint="next" data-t-placeholder="studio.fromPh"></div>
+          </div>
+          <div class="field"><label for="f-title" data-t="studio.gift"></label><input id="f-title" name="title" maxlength="60" data-t-placeholder="studio.giftPh"></div>
+          <div class="field"><label for="f-msg" data-t="studio.message"></label><textarea id="f-msg" name="msg" maxlength="240" data-t-placeholder="studio.messagePh"></textarea>
+            <div class="aside"><span data-t="studio.messageHint"></span><span id="msg-count">0/240</span></div></div>
+          <div class="field"><label for="f-url" data-t="studio.link"></label><input id="f-url" name="url" type="url" inputmode="url" maxlength="600" placeholder="https://">
+            <div class="aside"><span data-t="studio.linkHint"></span></div>
+            <span id="url-error" role="alert" hidden data-t="studio.linkError"></span></div>
+        </div>
+
+        <div class="pane" data-pane="tarjeta" hidden>
+        <div class="rail subs" data-subs="t" role="group">
+          <button type="button" class="chip soft" data-sub="t-diseno" aria-pressed="true" data-t="studio.subs.design"></button>
+          <button type="button" class="chip soft" data-sub="t-textos" aria-pressed="false" data-t="studio.subs.texts"></button>
+          <button type="button" class="chip soft" data-sub="t-color" aria-pressed="false" data-t="studio.subs.colors"></button>
+          <button type="button" class="chip soft" data-sub="t-reverso" aria-pressed="false" data-t="studio.subs.back"></button>
+          <button type="button" class="chip soft" data-sub="t-firma" aria-pressed="false" data-t="studio.subs.sign"></button>
+        </div>
+        <div data-subpane="t-diseno">
+          <fieldset class="first">
+            <legend class="legend" data-t="studio.subs.design"></legend>
+            <div id="designs" class="rail"></div>
+          </fieldset>
+          <fieldset class="tight">
+            <legend class="legend" data-t="studio.titleFont"></legend>
+            <div id="faces" class="rail"></div>
+          </fieldset>
+          <fieldset>
+            <legend class="legend" data-t="studio.titleSize"></legend>
+            <div class="seg">
+              <label><input type="radio" name="tz" value="0"><span data-t="studio.small"></span></label>
+              <label><input type="radio" name="tz" value="1"><span data-t="studio.medium"></span></label>
+              <label><input type="radio" name="tz" value="2"><span data-t="studio.large"></span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend class="legend" data-t="studio.nameFont"></legend>
+            <div class="seg">
+              <label><input type="radio" name="hand" value="fina"><span data-t="studio.pen"></span></label>
+              <label><input type="radio" name="hand" value="caveat"><span data-t="studio.marker"></span></label>
+              <label><input type="radio" name="hand" value="titulo"><span data-t="studio.likeTitle"></span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend class="legend" data-t="studio.finish"></legend>
+            <div class="seg">
+              <label><input type="radio" name="finish" value="mate"><span data-t="finish.mate"></span></label>
+              <label><input type="radio" name="finish" value="foil"><span data-t="finish.foil"></span></label>
+              <label><input type="radio" name="finish" value="holo"><span data-t="finish.holo"></span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend class="legend" data-t="studio.stamp"></legend>
+            <div id="stamps" class="rail"></div>
+          </fieldset>
+        </div>
+        <div data-subpane="t-textos" hidden><p class="hint-line" data-t="studio.textsHint"></p><div id="tx-card"></div></div>
+        <div data-subpane="t-color" hidden><div id="col-card"></div></div>
+        <div data-subpane="t-reverso" hidden>
+          <div class="field"><label for="f-secret" data-t="studio.secret"></label><input id="f-secret" name="secret" maxlength="90" data-t-placeholder="studio.secretPh"><div class="aside"><span data-t="studio.secretHint"></span></div></div>
+          <div id="tx-back"></div>
+        </div>
+        <div data-subpane="t-firma" hidden>
+          <fieldset class="first">
+            <legend class="legend" data-t="studio.signature"></legend>
+            <div class="pad" id="pad"><canvas data-t-label="studio.signArea"></canvas><p data-t="studio.signHere"></p></div>
+            <div class="fx-row"><p data-t="studio.signHint"></p><button id="sig-clear" class="soft mini" type="button" data-t="studio.clear"></button></div>
+          </fieldset>
+          <fieldset>
+            <legend class="legend" data-t="studio.photo"></legend>
+            <div class="photo">
+              <img id="photo-thumb" alt="" hidden>
+              <label class="photo-add soft"><span id="photo-add-label" data-t="studio.addPhoto"></span><input type="file" name="photo" accept="image/*"></label>
+              <button id="photo-remove" class="soft mini" type="button" hidden data-t="studio.remove"></button>
+            </div>
+          </fieldset>
+        </div>
+        </div>
+
+        <div class="pane" data-pane="papel" hidden>
+        <div class="rail subs" data-subs="p" role="group">
+          <button type="button" class="chip soft" data-sub="p-estilo" aria-pressed="true" data-t="studio.subs.style"></button>
+          <button type="button" class="chip soft" data-sub="p-estampado" aria-pressed="false" data-t="studio.subs.pattern"></button>
+          <button type="button" class="chip soft" data-sub="p-color" aria-pressed="false" data-t="studio.subs.colors"></button>
+          <button type="button" class="chip soft" data-sub="p-textos" aria-pressed="false" data-t="studio.subs.texts"></button>
+        </div>
+        <div data-subpane="p-estilo">
+          <fieldset class="first"><legend class="legend" data-t="studio.startFrom"></legend><div id="swatches"></div><p id="style-note" class="hint-line"></p></fieldset>
+          <fieldset>
+            <legend class="legend" data-t="studio.paperFinish"></legend>
+            <div class="seg">
+              <label><input type="radio" name="pf" value="mate"><span data-t="studio.matte"></span></label>
+              <label><input type="radio" name="pf" value="satin"><span data-t="studio.satin"></span></label>
+              <label><input type="radio" name="pf" value="brillo"><span data-t="studio.glossy"></span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend class="legend" data-t="studio.ribbonFinish"></legend>
+            <div class="seg">
+              <label><input type="radio" name="rf" value="mate"><span data-t="studio.matte"></span></label>
+              <label><input type="radio" name="rf" value="satin"><span data-t="studio.satin"></span></label>
+              <label><input type="radio" name="rf" value="brillo"><span data-t="studio.glossy"></span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend class="legend" data-t="studio.ribbonWidth"></legend>
+            <div class="seg">
+              <label><input type="radio" name="rw" value="0"><span data-t="studio.thin"></span></label>
+              <label><input type="radio" name="rw" value="1"><span data-t="studio.mid"></span></label>
+              <label><input type="radio" name="rw" value="2"><span data-t="studio.wide"></span></label>
+            </div>
+          </fieldset>
+          <label class="toggle"><span><span data-t="studio.noBrand"></span><small data-t="studio.noBrandHint"></small></span><input type="checkbox" name="nobrand" class="switch"></label>
+        </div>
+        <div data-subpane="p-estampado" hidden>
+          <fieldset class="first"><legend class="legend" data-t="studio.pattern"></legend><div id="patterns" class="tiles"></div></fieldset>
+          <div class="field" id="pt-field" hidden><label for="f-pt" data-t="studio.repeatText"></label><input id="f-pt" name="pt" maxlength="24" data-t-placeholder="studio.repeatPh"></div>
+        </div>
+        <div data-subpane="p-color" hidden><div id="col-wrap"></div></div>
+        <div data-subpane="p-textos" hidden><p class="hint-line" data-t="studio.emptyHint"></p><div id="tx-wrap"></div></div>
+        </div>
+
+        <div class="pane" data-pane="magia" hidden>
+          <fieldset class="first"><legend class="legend" data-t="studio.effect"></legend><div id="effects" class="tiles"></div>
+            <div class="fx-row"><p id="effect-note"></p><button id="effect-play" class="soft mini" type="button" data-t="studio.replay"></button></div></fieldset>
+          <div id="tx-cta"></div>
+          <label class="toggle"><span><span data-t="studio.lock"></span><small data-t="studio.lockHint"></small></span><input type="checkbox" name="locked" class="switch"></label>
+          <div class="field" id="lock-field" hidden><label for="f-lock" data-t="studio.lockWhen"></label><input id="f-lock" name="lock" type="datetime-local"></div>
+        </div>
+      </div>
+      <footer>
+        <span class="free" data-t="studio.free"></span>
+        <button id="studio-try" class="btn btn-soft" type="button" data-t="studio.try"></button>
+        <button class="btn btn-solid" type="submit" data-t="studio.submit"></button>
+      </footer>
+    </form>
+  </section>
+
+  <dialog id="share" aria-labelledby="share-title">
+    <div class="card">
+      <button class="round x" type="button" data-close data-t-label="ui.close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <h3 id="share-title" data-t="share.title"></h3>
+      <p id="share-lead"></p>
+      <svg id="share-qr" class="qr" role="img" data-t-label="share.qr"><path d=""/></svg>
+      <div class="link-row"><input id="share-link" readonly data-t-label="share.link"><button id="share-copy" class="btn btn-solid" type="button"><span id="share-copy-label" data-t="share.copy"></span></button></div>
+      <p id="share-hint" class="note" role="status"></p>
+      <div class="actions">
+        <a id="share-wa" class="btn btn-soft" target="_blank" rel="noopener noreferrer" href="#">WhatsApp</a>
+        <button id="share-native" class="btn btn-soft" type="button" data-t="share.native"></button>
+        <a id="share-preview" class="btn btn-soft" target="_blank" rel="noopener" href="#" data-t="share.preview"></a>
+      </div>
+      <p id="share-local" class="note warn" hidden data-t="share.local"></p>
+      <p id="share-long" class="note warn" hidden data-t="share.long"></p>
+      <p class="note" data-t="share.privacy"></p>
+    </div>
+  </dialog>
+
+  <dialog id="touch-note" aria-labelledby="touch-title">
+    <div class="card center">
+      <svg class="icon" aria-hidden="true"><use href="#i-hand"/></svg>
+      <h3 id="touch-title" data-t="touch.title"></h3>
+      <p data-t="touch.text"></p>
+      <div id="touch-scan"><svg id="touch-qr" class="qr" role="img" data-t-label="share.qr"><path d=""/></svg><p class="note" data-t="touch.scan"></p></div>
+      <div class="actions">
+        <button class="btn btn-solid" type="button" data-close autofocus data-t="touch.continue"></button>
+        <button id="touch-copy" class="btn btn-soft" type="button" data-t="touch.copy"></button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="broken" aria-labelledby="broken-title">
+    <div class="card center">
+      <h3 id="broken-title" data-t="broken.title"></h3>
+      <p data-t="broken.text"></p>
+      <div class="actions"><button class="btn btn-solid" type="button" data-close data-t="broken.ok"></button></div>
+    </div>
+  </dialog>
+
+  <dialog id="about" aria-labelledby="about-title">
+    <div class="card">
+      <button class="round x" type="button" data-close data-t-label="ui.close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <h3 id="about-title">opengft</h3>
+      <p data-t="about.text"></p>
+      <p data-t="about.free"></p>
+      <div class="actions">
+        <button class="btn btn-solid" type="button" data-donate><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span data-t="about.donate"></span></button>
+        <a id="about-source" class="btn btn-soft" target="_blank" rel="noopener" href="#" data-t="about.source"></a>
+      </div>
+      <p class="credit"><span id="about-version"></span> · <span data-t="about.by"></span> <a id="about-author" target="_blank" rel="noopener" href="#"></a> · <a id="about-license" target="_blank" rel="noopener" href="#" data-t="about.license"></a></p>
+    </div>
+  </dialog>
+
+  <dialog id="donate" aria-labelledby="donate-title">
+    <div class="card center">
+      <svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>
+      <h3 id="donate-title" data-t="donate.title"></h3>
+      <p class="badge" data-t="donate.soon"></p>
+      <p data-t="donate.text"></p>
+      <div class="actions"><button class="btn btn-soft" type="button" data-close data-t="ui.close"></button></div>
+    </div>
+  </dialog>
+
+  <div id="toast" role="status"></div>
+
+  <div id="fallback" hidden>
+    <div class="card">
+      <div class="to" data-f="to"></div>
+      <h1 data-f="title"></h1>
+      <p data-f="msg"></p>
+      <p class="from" data-f="from"></p>
+      <a data-f="url" href="#" target="_blank" rel="noopener noreferrer"></a>
+      <p class="note" data-t="ui.noWebgl"></p>
+    </div>
+  </div>
+
+  <noscript>opengft necessita JavaScript · necesita JavaScript · needs JavaScript.</noscript>
+  <script>
+    // Opened straight from disk, browsers refuse to load modules: say so instead of showing nothing.
+    if (location.protocol === 'file:') {
+      const help = document.getElementById('loading-help');
+      help.hidden = false;
+      help.textContent = 'opengft necessita un servidor web · necesita un servidor web · needs a web server: https://vmoren12.github.io/opengft/';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "opengft",
+  "short_name": "opengft",
+  "description": "Digital gifts you open with your fingers.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#cdd5d8",
+  "theme_color": "#c3cbcf",
+  "icons": [
+    { "src": "assets/img/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
