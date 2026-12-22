@@ -1,6 +1,7 @@
 /** The voucher: a keepsake image with the card, the date and a QR code of the gift. */
 import { cardCanvas } from '../design/card-art.js';
 import { FONT_SANS, FONT_SERIF, createCanvas, fitFont } from '../design/canvas.js';
+import { brandOf } from '../design/texts.js';
 import { lang, t } from '../i18n/index.js';
 import { makeQr } from './qr.js';
 
@@ -70,14 +71,15 @@ export function voucherCanvas(theme, gift, photo) {
     g.font = `500 34px ${FONT_SANS}`;
     g.fillText(t('voucher.opened', { date }), W / 2, 1610);
   }
-  if (!gift.nobrand) {
+  const brand = brandOf(gift);
+  if (brand) {
     g.textAlign = 'center';
     g.fillStyle = theme.stage.ink;
     g.globalAlpha = 0.75;
     g.font = `36px ${FONT_SERIF}`;
-    g.fillText('opengft', W / 2, 1840);
+    g.fillText(brand, W / 2, 1840);
     g.font = `500 24px ${FONT_SANS}`;
-    g.fillText(t('voucher.tagline'), W / 2, 1878);
+    if (!gift.nobrand) g.fillText(t('voucher.tagline'), W / 2, 1878);
   }
   return canvas;
 }

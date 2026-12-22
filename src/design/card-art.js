@@ -12,7 +12,7 @@ import {
 } from './canvas.js';
 import { luminance, mixColors, readableInk } from './colors.js';
 import { CARD_PAPERS, STAMPS, TITLE_FONTS, findById } from './options.js';
-import { textOf } from './texts.js';
+import { brandOf, textOf } from './texts.js';
 
 export function drawSignature(e, t, i, r, a, n) {
   const s = a / 255;
@@ -304,12 +304,13 @@ export function paintCard(e, t, i, r, a, n) {
     }
   };
   const b = (M, E, x = 'right', _) => {
-    if (!(i.nobrand || n)) {
+    const brand = brandOf(i);
+    if (brand && !n) {
       e.font = `26px ${FONT_SERIF}`;
       e.textAlign = x;
       e.globalAlpha = 0.5;
       e.fillStyle = _ || a.ink;
-      e.fillText('opengft', M, E);
+      e.fillText(brand, M, E);
       e.globalAlpha = 1;
     }
   };

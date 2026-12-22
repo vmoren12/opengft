@@ -6,12 +6,12 @@
 
 [Castellano](#castellano) · [English](#english)
 
-![El regal embolicat, la cinta desfeta, la targeta oberta i l'estudi per personalitzar-lo](docs/img/preview.jpg)
+![El regal embolicat, l'estudi amb la secció Paper, l'etiqueta exterior i la targeta oberta](docs/img/preview.jpg)
 
 ## Què fa
 
 1. **Crea** un regal amb un missatge i, si vols, una foto, un enllaç, una nota amagada al dors o una data d'obertura.
-2. **Embolica'l**: tria l'estil, el color, l'estampat i l'acabat mat, setinat o brillant del paper i de la cinta.
+2. **Embolica'l**: tria el paper, la cinta, el segell, la caixa i el sobre, amb acabat mat, setinat o brillant. Hi pots posar la teva paraula en lloc de la marca i penjar-hi una etiqueta, o treure-la.
 3. **Comparteix** l'enllaç o el codi QR. Qui el rep pot obrir-lo, repetir-ho, respondre i desar un comprovant. No el pot editar.
 
 Pensada per a mòbil i tauleta. A l'ordinador també funciona, amb el ratolí o amb la tecla Espai. La interfície és en català, castellà i anglès.
@@ -70,4 +70,4 @@ Els errors i les propostes són benvinguts a [Issues](https://github.com/vmoren1
 
 ---
 
-<sub>v1.0.0 · Creat per [vmoren12](https://github.com/vmoren12) · [Llicència MIT](LICENSE) · [Components de tercers](THIRD_PARTY_NOTICES.md) · [Canvis](CHANGELOG.md)</sub>
+<sub>v1.1.0 · Creat per [vmoren12](https://github.com/vmoren12) · [Llicència MIT](LICENSE) · [Components de tercers](THIRD_PARTY_NOTICES.md) · [Canvis](CHANGELOG.md)</sub>

@@ -3,12 +3,13 @@ import { load, save } from '../core/storage.js';
 import { textOf } from '../design/texts.js';
 import { LANGS, lang, onLangChange, setLang, t } from '../i18n/index.js';
 import { AUTHOR, REPO_URL, VERSION } from '../config.js';
-import { $, $$, copyText, openDialog } from './dom.js';
+import { $, $$, copyText, el, icon, openDialog } from './dom.js';
 import { renderQr } from './qr.js';
 import { Studio } from './studio.js';
 import { saveVoucher, voucherCanvas } from './voucher.js';
 
 const GHOST = { duration: 1700, iterations: 2 };
+const LANG_NAMES = { ca: 'Català', es: 'Castellano', en: 'English' };
 const UNITS = { d: 86400, h: 3600, m: 60, s: 1 };
 
 export class UI {
@@ -26,9 +27,7 @@ export class UI {
 
   bindBar() {
     const { app } = this;
-    const picker = $('#lang');
-    picker.append(...LANGS.map((code) => new Option(code.toUpperCase(), code)));
-    picker.addEventListener('change', () => setLang(picker.value, { remember: true }));
+    this.bindLang();
     $('#sound').addEventListener('click', () => {
       app.sound.ensure();
       app.sound.setEnabled(!app.sound.enabled);
@@ -41,6 +40,46 @@ export class UI {
     $('#lock-skip').addEventListener('click', () => {
       app.unlocked = true;
       this.lockTick();
+    });
+  }
+
+  /** The language menu: a button with the current code and a list in the style of the app. */
+  bindLang() {
+    const button = $('#lang-open');
+    const menu = $('#lang-menu');
+    const items = LANGS.map((code) => {
+      const item = el('button', { type: 'button', role: 'menuitemradio', lang: code, 'data-lang': code });
+      item.append(LANG_NAMES[code], icon('check'));
+      item.addEventListener('click', () => {
+        setLang(code, { remember: true });
+        toggle(false);
+        button.focus();
+      });
+      return item;
+    });
+    const toggle = (open) => {
+      menu.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+      if (open) items[LANGS.indexOf(lang())].focus();
+    };
+    menu.append(...items);
+    button.addEventListener('click', () => toggle(menu.hidden));
+    menu.addEventListener('keydown', (event) => {
+      const at = items.indexOf(document.activeElement);
+      const next = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: -1 }[event.key];
+      if (event.key === 'Escape') {
+        toggle(false);
+        button.focus();
+      } else if (next !== undefined) items.at(next % items.length).focus();
+      else return;
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    addEventListener('pointerdown', (event) => {
+      if (!menu.hidden && !event.target.closest('#lang')) toggle(false);
+    });
+    menu.addEventListener('focusout', (event) => {
+      if (event.relatedTarget && !event.relatedTarget.closest('#lang')) toggle(false);
     });
   }
 
@@ -76,7 +115,9 @@ export class UI {
   }
 
   refreshTexts() {
-    $('#lang').value = lang();
+    $('#lang-open').textContent = lang().toUpperCase();
+    $('#lang-open').setAttribute('aria-label', `${t('ui.language')}: ${LANG_NAMES[lang()]}`);
+    $$('[data-lang]').forEach((item) => item.setAttribute('aria-checked', String(item.dataset.lang === lang())));
     $('#about-version').textContent = t('about.version', { version: VERSION });
     this.refreshSound();
     this.studio.refreshLang();
@@ -126,6 +167,10 @@ export class UI {
 
   editText(slot) {
     this.studio.editText(slot);
+  }
+
+  openTag() {
+    this.studio.openTag();
   }
 
   tapProp(view) {
@@ -233,6 +278,12 @@ export class UI {
     $('#create').hidden = true;
     final.hidden = false;
     requestAnimationFrame(() => final.classList.add('on'));
+  }
+
+  /** Room the final buttons take at the bottom, in pixels; the card stays clear of it. */
+  finalHeight(gift) {
+    const inset = parseFloat(getComputedStyle($('#final')).paddingBottom) || 20;
+    return inset + (gift.url ? 184 : 88);
   }
 
   hideFinal() {

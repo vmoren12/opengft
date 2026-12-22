@@ -11,7 +11,7 @@ import {
   paintSeam,
   randomFor,
 } from './canvas.js';
-import { luminance, mixColors } from './colors.js';
+import { luminance, mixColors, readableInk } from './colors.js';
 
 export function wrapFaceCanvas(e, t, i, r) {
   const a = t.su * i;
@@ -167,7 +167,7 @@ export function liningCanvas(e, t, i, r) {
   return a;
 }
 
-export function tagCanvas(e, t, i, r, a = true) {
+export function tagCanvas(e, t, i, r, brand = '') {
   const n = createCanvas(360, 540);
   const s = n.getContext('2d');
   const o = 70;
@@ -210,10 +210,10 @@ export function tagCanvas(e, t, i, r, a = true) {
   s.globalAlpha = 0.35;
   s.fillRect(360 / 2 - 40, 395, 80, 2);
   s.globalAlpha = 1;
-  if (r === 'back' && a) {
+  if (brand) {
     s.font = `20px ${FONT_SERIF}`;
     s.globalAlpha = 0.55;
-    s.fillText('opengft', 360 / 2, 470);
+    s.fillText(brand, 360 / 2, 470);
     s.globalAlpha = 1;
   }
   return n;
@@ -272,7 +272,7 @@ export function stickerCanvas(e, t = 'o', i) {
 }
 
 export function stickerPalette(e) {
-  return {
+  const own = {
     atelier: {
       c1: '#b8914a',
       c2: '#f3dfa8',
@@ -302,6 +302,13 @@ export function stickerPalette(e) {
       rough: 0.25,
     },
   }[e.id];
+  if (!e.seal) return own;
+  return {
+    ...own,
+    c1: mixColors(e.seal, '#000000', 0.12),
+    c2: mixColors(e.seal, '#ffffff', 0.3),
+    ink: readableInk(e.seal),
+  };
 }
 
 function envelopeBaseCanvas(e, t) {

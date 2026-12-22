@@ -34,6 +34,7 @@ import { mixColors } from './design/colors.js';
 import { setReflections } from './design/finishes.js';
 import { cleanGift, emptyDraft, sampleGift } from './design/gift.js';
 import { STYLES } from './design/styles.js';
+import { NAME_TEXTS } from './design/texts.js';
 import { resolveTheme } from './design/theme.js';
 import { onLangChange, t } from './i18n/index.js';
 import { BOX } from './scene/box.js';
@@ -220,14 +221,20 @@ export class App {
     const pmrem = new PMREMGenerator(renderer);
     const room = new StudioEnvironment();
     const soft = pmrem.fromScene(room, 0.04).texture;
-    // Glossy finishes need sharp reflections: photograph the lit studio at a higher resolution.
-    room.addSoftboxes();
-    const photo = new WebGLCubeRenderTarget(this.quality.low ? 256 : 512, { type: HalfFloatType });
-    new CubeCamera(0.1, 100, photo).update(renderer, room);
-    const gloss = pmrem.fromCubemap(photo.texture).texture;
-    photo.dispose();
+    // Glossy finishes need sharper reflections: photograph the lit studio at a higher resolution.
+    const photograph = (size) => {
+      const photo = new WebGLCubeRenderTarget(this.quality.low ? 256 : size, { type: HalfFloatType });
+      new CubeCamera(0.1, 100, photo).update(renderer, room);
+      const { texture } = pmrem.fromCubemap(photo.texture);
+      photo.dispose();
+      return texture;
+    };
+    room.addPaperLights();
+    const paper = photograph(256);
+    room.addRibbonLights();
+    const gloss = photograph(512);
     this.scene.environment = soft;
-    setReflections({ soft, gloss });
+    setReflections({ soft, paper, gloss });
     room.dispose();
     pmrem.dispose();
     this.camera = new PerspectiveCamera(40, 1, 0.35, 60);
@@ -549,6 +556,8 @@ function savedDraft() {
     Object.assign(draft, stored, { sig: decodeSignature(stored.sig) });
     for (const key of ['to', 'from', 'title', 'msg', 'url', 'secret', 'pt']) draft[key] = String(draft[key] || '');
     if (!Object.hasOwn(STYLES, draft.style)) draft.style = 'atelier';
+    draft.tx = { ...draft.tx };
+    for (const slot of NAME_TEXTS) delete draft.tx[slot];
     return draft;
   } catch {
     return emptyDraft();

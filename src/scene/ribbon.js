@@ -19,7 +19,7 @@ import { prefersReducedMotion, vibrate } from '../core/device.js';
 import { clamp, lerp } from '../core/math.js';
 import { createCanvas } from '../design/canvas.js';
 import { ribbonFinish } from '../design/finishes.js';
-import { textOf } from '../design/texts.js';
+import { brandOf, textOf } from '../design/texts.js';
 import { tagCanvas } from '../design/wrap-art.js';
 import { BOX } from './box.js';
 import { PinConstraint, RibbonStrip, Rope, boxCollider, resolveTriangles, touchesBox } from './physics.js';
@@ -290,7 +290,7 @@ export const RibbonBow = class {
     E.mesh.castShadow = true;
     e.world.add(E.mesh);
     const x = new CanvasTexture(tagCanvas(t, textOf(a, 'tag1'), textOf(a, 'tag2'), 'front'));
-    const _ = new CanvasTexture(tagCanvas(t, textOf(a, 'tag3'), textOf(a, 'tag4'), 'back', !a.nobrand));
+    const _ = new CanvasTexture(tagCanvas(t, textOf(a, 'tag3'), textOf(a, 'tag4'), 'back', brandOf(a)));
     for (let N of [x, _]) {
       N.colorSpace = SRGBColorSpace;
       N.anisotropy = 4;
@@ -324,6 +324,11 @@ export const RibbonBow = class {
       N.receiveShadow = true;
       N.frustumCulled = false;
       e.world.add(N);
+    }
+    // Without a tag its cord still exists, but it is neither seen, simulated nor touched.
+    this.tagged = !a.notag;
+    for (const mesh of [E.mesh, D, k]) {
+      mesh.visible = this.tagged;
     }
     this.tag = {
       rope: v,
@@ -470,7 +475,7 @@ export const RibbonBow = class {
     }
   }
   get ropes() {
-    const e = [this.tag.rope];
+    const e = this.tagged ? [this.tag.rope] : [];
     if (this.state === 'tied') {
       e.push(...this.tails.map((t) => t.rope));
     } else {
@@ -562,6 +567,9 @@ export const RibbonBow = class {
     this.knot.update(this.knotP, this.knotN, s, this.rw * 0.95);
   }
   updateTag() {
+    if (!this.tagged) {
+      return;
+    }
     const { rope: e, nThread: t, geo: i } = this.tag;
     if (e.sleeping && this.tag.still) {
       return;
@@ -636,7 +644,7 @@ export const RibbonBow = class {
       this.tension[0] = lerp(this.tension[0], 0, 0.08);
       this.tension[1] = lerp(this.tension[1], 0, 0.08);
     }
-    if (!(this.grab && this.grab.type === 'tag') && this.state !== 'gone') {
+    if (this.tagged && !(this.grab && this.grab.type === 'tag') && this.state !== 'gone') {
       const i = this.tag.rope;
       const r = this.exp.phys.Minv;
       const a = t.gift.matrixWorld;
@@ -738,7 +746,7 @@ export const RibbonBow = class {
         }
       }
     }
-    if (this.state === 'loose' && this.free && this.free[0].removed) {
+    if (this.tagged && this.state === 'loose' && this.free && this.free[0].removed) {
       const a = this.tag.rope;
       if (touchesBox(a.pos, a.n, this.exp.phys)) {
         a.friction = 0.05;
@@ -852,6 +860,10 @@ export const RibbonBow = class {
       };
     };
     this.free = [r(this.tails[0], this.bandX, true), r(this.tails[1], this.bandZ, false)];
+    if (!this.tagged) {
+      e.event('knotReleased');
+      return;
+    }
     const a = this.tag.rope;
     e.pile.addRope(a, {
       flat: () => {
@@ -878,7 +890,7 @@ export const RibbonBow = class {
     const a = i.width;
     const n = i.height;
     const s = i.touchRadius;
-    const o = this.state === 'tied' ? i.raycast(e, t, [this.tag.front, this.tag.back]) : null;
+    const o = this.tagged && this.state === 'tied' ? i.raycast(e, t, [this.tag.front, this.tag.back]) : null;
     const l = this.tag.nThread - 1;
     if (o) {
       let d = l;
@@ -937,7 +949,7 @@ export const RibbonBow = class {
       }
     }
     const c = this.tag.rope.nearestScreen(i.camera, e, t, a, n, r);
-    if (this.state === 'tied' && c.dist < s * 0.8 && (!h || c.dist < h.dist)) {
+    if (this.tagged && this.state === 'tied' && c.dist < s * 0.8 && (!h || c.dist < h.dist)) {
       h = {
         type: 'tag',
         rope: this.tag.rope,
@@ -1001,7 +1013,11 @@ export const RibbonBow = class {
         this.free[e.free].pulls = (this.free[e.free].pulls || 0) + 1;
       }
       if (e.type === 'tag' && e.moved < 0.05 && performance.now() - e.t0 < 350) {
-        this.flipTag();
+        if (this.exp.preview) {
+          this.exp.app.ui.openTag();
+        } else {
+          this.flipTag();
+        }
       }
       this.grab = null;
     }

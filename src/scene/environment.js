@@ -80,18 +80,27 @@ export const StudioEnvironment = class extends Scene {
     g.scale.set(1, 0.1, 1);
     this.add(g);
   }
+  /** A tilted panel of light, aimed at the gift. */
+  addPanel(azimuth, elevation, distance, width, height, intensity) {
+    const panel = new Mesh(new BoxGeometry(width, height, 0.01), lightPanel(intensity));
+    panel.position.setFromSphericalCoords(distance, Math.PI / 2 - elevation, azimuth);
+    panel.lookAt(0, 0, 0);
+    panel.rotateZ(0.32);
+    this.add(panel);
+  }
+  /** Few, wide and dim: glossy paper shows one gentle gleam per side as the gift turns. */
+  addPaperLights() {
+    for (let i = 0; i < 7; i++) {
+      this.addPanel((i / 7) * Math.PI * 2 + 0.25, -0.34, 1.7, 0.2, 1.5, 2.5);
+    }
+    this.addPanel(Math.PI + 0.12, 0.38, 4, 0.42, 2.8, 2.7);
+  }
   /**
-   * Tilted strips of light at the height the box reflects towards the camera: low for its
-   * sides, high for its top. Glossy paper shows them sweeping across as the gift turns.
+   * Narrow, bright strips at the height the gift reflects towards the camera: low for its
+   * sides, high for its top. They give a glossy ribbon its metallic glints.
    */
-  addSoftboxes() {
-    const strip = (azimuth, elevation, distance, width, height, intensity) => {
-      const panel = new Mesh(new BoxGeometry(width, height, 0.01), lightPanel(intensity));
-      panel.position.setFromSphericalCoords(distance, Math.PI / 2 - elevation, azimuth);
-      panel.lookAt(0, 0, 0);
-      panel.rotateZ(0.32);
-      this.add(panel);
-    };
+  addRibbonLights() {
+    const strip = (...where) => this.addPanel(...where);
     for (let i = 0; i < 18; i++) {
       const azimuth = (i / 18) * Math.PI * 2;
       strip(azimuth, -0.34, 1.7, 0.055, 0.95, 19);

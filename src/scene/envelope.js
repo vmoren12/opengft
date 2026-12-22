@@ -500,20 +500,20 @@ export const Envelope = class {
   cardPose() {
     const e = this.exp.app.camera;
     const t = e.aspect < 0.9;
-    const i = t ? 0.56 : this.exp.app.compactLandscape ? 0.8 : 0.64;
+    // Centred on the screen, and small enough to leave the buttons below it free.
+    const free = 1 - (2 * this.exp.app.ui.finalHeight(this.exp.data)) / this.exp.app.height;
+    const i = this.exp.app.compactLandscape ? 0.8 : clamp(free, 0.4, t ? 0.56 : 0.64);
     const r = MathUtils.degToRad(e.fov);
     const a = Math.tan(r / 2);
     const n = a * e.aspect;
     const s = Math.max(this.CW / 0.78 / 2 / n, this.CH / i / 2 / a);
     const o = new Vector3(0, 0, -1).applyQuaternion(e.quaternion);
-    const l = new Vector3(0, 1, 0).applyQuaternion(e.quaternion);
     const h = e.position
       .clone()
-      .addScaledVector(o, s)
-      .addScaledVector(l, (t ? 0.1 : 0.08) * s * a * 2);
+      .addScaledVector(o, s);
     if (this.exp.app.compactLandscape) {
       const c = new Vector3(1, 0, 0).applyQuaternion(e.quaternion);
-      h.addScaledVector(c, -0.2 * s * n * 2).addScaledVector(l, -0.08 * s * a * 2);
+      h.addScaledVector(c, -0.2 * s * n * 2);
     }
     return {
       pos: h,

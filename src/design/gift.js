@@ -56,6 +56,7 @@ export function cleanGift(raw) {
     url: safeUrl(raw.url),
     style: Object.hasOwn(STYLES, raw.style) ? raw.style : 'atelier',
     nobrand: !!raw.nobrand,
+    notag: !!raw.notag,
     rw: size(raw.rw),
     tz: size(raw.tz),
     effect: EFFECT_IDS.includes(raw.effect) ? raw.effect : 'confetti',
@@ -104,14 +105,13 @@ export function sampleGift() {
     style: 'atelier',
     stamp: 'avion',
     finish: 'foil',
-    pf: 'brillo',
   });
 }
 
 /** Short key in the link, field, and default value (left out of the link to keep it short). */
 const FIELDS = [
   ['lg', 'lang'], ['t', 'to'], ['f', 'from'], ['ti', 'title'], ['m', 'msg', ''], ['u', 'url', ''],
-  ['s', 'style', 'atelier'], ['w', 'rw', 1], ['e', 'effect', 'confetti'], ['nb', 'nobrand', false],
+  ['s', 'style', 'atelier'], ['w', 'rw', 1], ['e', 'effect', 'confetti'], ['nb', 'nobrand', false], ['nt', 'notag', false],
   ['d', 'design', 'clasica'], ['p', 'paper', 'auto'], ['fc', 'face', 'gloock'], ['fi', 'finish', 'mate'],
   ['st', 'stamp', 'none'], ['r', 'ribbon', 'auto'], ['x', 'secret', ''], ['tz', 'tz', 1],
   ['rf', 'rf', 'satin'], ['pf', 'pf', 'satin'], ['h', 'hand', 'fina'], ['pn', 'pattern', 'auto'],

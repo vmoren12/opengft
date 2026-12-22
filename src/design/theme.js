@@ -53,6 +53,19 @@ export function resolveTheme(e) {
       ink: readableInk(i.env),
     });
   }
+  if (i.wax) {
+    a.wax = i.wax;
+  }
+  if (i.seal) {
+    a.seal = i.seal;
+  }
+  if (i.tag || i.tagink || i.cord) {
+    a.tag = {
+      bg: i.tag || t.tag.bg,
+      ink: i.tagink || (i.tag ? readableInk(i.tag) : t.tag.ink),
+      string: i.cord || t.tag.string,
+    };
+  }
   const s = i.ribbon || r.c;
   if (s) {
     a.ribbon = Object.assign({}, t.ribbon, {

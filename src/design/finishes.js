@@ -5,12 +5,12 @@ import { Color } from 'three';
  * Three.js only honours envMapIntensity on materials with their own envMap; with the
  * scene's environment it is ignored. So every finish carries its reflections with it.
  */
-const reflections = { soft: null, gloss: null };
+const reflections = { soft: null, paper: null, gloss: null };
 export const setReflections = (maps) => Object.assign(reflections, maps);
 
 /**
  * Paper. Matte is dry and fibrous, with visible grain and no reflections.
- * Glossy is lacquered: a smooth clear coat that mirrors the studio lights.
+ * Glossy is coated paper: smoother and deeper, with one broad, soft gleam.
  */
 const PAPER = {
   mate: {
@@ -34,11 +34,11 @@ const PAPER = {
     tint: 1,
   },
   brillo: {
-    roughness: 0.4,
-    envMapIntensity: 0.5,
-    bump: 0.22,
-    clearcoat: 1,
-    clearcoatRoughness: 0.04,
+    roughness: 0.5,
+    envMapIntensity: 0.8,
+    bump: 0.25,
+    clearcoat: 0.8,
+    clearcoatRoughness: 0.13,
     sheen: 0,
     sheenRoughness: 1,
     tint: 1,
@@ -49,7 +49,7 @@ export function paperFinish(theme, bumpFactor = 1) {
   const f = PAPER[theme.pf] || PAPER.mate;
   return {
     color: new Color(f.tint, f.tint, f.tint),
-    envMap: theme.pf === 'brillo' ? reflections.gloss : reflections.soft,
+    envMap: theme.pf === 'brillo' ? reflections.paper : reflections.soft,
     roughness: f.roughness,
     metalness: 0,
     envMapIntensity: f.envMapIntensity,

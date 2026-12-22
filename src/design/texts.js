@@ -40,11 +40,11 @@ export const TEXT_SLOTS = {
   seal: { max: 2, def: (g) => initialOf(g.from), on: (g) => g.nobrand },
 };
 
-export const CARD_TEXTS = ['head', 'sign', 'mark', 'pase1', 'pase2', 'pase3'];
-export const BACK_TEXTS = ['bhead', 'foil', 'btext'];
-export const WRAP_TEXTS = [
-  'tag1', 'tag2', 'tag3', 'tag4', 'ring', 'box1', 'box2', 'lid', 'env', 'brand', 'seal',
-];
+/** Texts that only repeat a name: the studio edits the name once, and it changes everywhere. */
+export const NAME_TEXTS = ['sign', 'tag2', 'tag4', 'env'];
 
 export const textOf = (gift, slot) =>
   gift.tx && Object.hasOwn(gift.tx, slot) ? gift.tx[slot] : TEXT_SLOTS[slot].def(gift);
+
+/** The small mark printed on the card, the tag and the lid: ours, or the sender's own word. */
+export const brandOf = (gift) => (gift.nobrand ? textOf(gift, 'brand') : 'opengft');

@@ -7,7 +7,7 @@ import { LIMITS, cleanGift, safeUrl } from '../design/gift.js';
 import { CARD_DESIGNS, CARD_PAPERS, STAMPS, TITLE_FONTS } from '../design/options.js';
 import { PATTERNS } from '../design/patterns.js';
 import { STYLES, STYLE_IDS } from '../design/styles.js';
-import { BACK_TEXTS, CARD_TEXTS, TEXT_SLOTS, WRAP_TEXTS, textOf } from '../design/texts.js';
+import { TEXT_SLOTS, textOf } from '../design/texts.js';
 import { resolveTheme } from '../design/theme.js';
 import { styleSwatchCanvas } from '../design/wrap-art.js';
 import { inEveryLang, lang, t } from '../i18n/index.js';
@@ -25,34 +25,42 @@ const OCCASIONS = [
 ];
 
 const ACCENTS = ['#e5173f', '#d6401f', '#a85f00', '#23694a', '#1467d8', '#6b4de0', '#d6247e', '#1c2333'];
-const COLOR_ROWS = {
-  '#col-wrap': {
-    cta: ACCENTS,
-    paper: ['#e5173f', '#ff6a3d', '#f7b32b', '#2f9e6b', '#1f7fd1', '#6b4de0', '#e86bb5', '#1c2333', '#fdf8ef'],
-    motif: ['#ffffff', '#f3dfae', '#1c2333', '#e5173f', '#f7b32b', '#2f9e6b', '#8fd3ff', '#ffb3cf'],
-    ribbon: ['#dcb765', '#fdf8ef', '#e5173f', '#2f5a45', '#7fa6c4', '#23273a', '#ff8fb8'],
-    box: ['#e9dfcc', '#ffffff', '#b98d5f', '#f4c9c9', '#c4d6e4', '#23273a'],
-    env: ['#efe6d6', '#ffffff', '#c79c6c', '#f6d1cf', '#cfe0d2', '#232f5a'],
-  },
-  '#col-card': {
-    bg: ['#ffffff', '#ff8f6b', '#c9f0dd', '#e3d8ff', '#e5173f', '#14342b'],
-    ink: ['#1c1014', '#5a1626', '#14342b', '#1d2c5a', '#fdf8ef'],
-    acc: ['#e5173f', '#c9952c', '#1f7fd1', '#2f9e6b', '#6b4de0', '#ff6a3d', '#ffffff'],
-  },
+/** Suggested colours; where each row goes is up to the data-cols of index.html. */
+const COLORS = {
+  cta: ACCENTS,
+  paper: ['#e5173f', '#ff6a3d', '#f7b32b', '#2f9e6b', '#1f7fd1', '#6b4de0', '#e86bb5', '#1c2333', '#fdf8ef'],
+  motif: ['#ffffff', '#f3dfae', '#1c2333', '#e5173f', '#f7b32b', '#2f9e6b', '#8fd3ff', '#ffb3cf'],
+  ribbon: ['#dcb765', '#fdf8ef', '#e5173f', '#2f5a45', '#7fa6c4', '#23273a', '#ff8fb8'],
+  seal: ['#d3a94f', '#f7f3ea', '#e5173f', '#2f5a45', '#1f7fd1', '#23273a', '#ff8fb8'],
+  wax: ['#a3182d', '#c9952c', '#2f5a45', '#1d3f7a', '#6b4de0', '#23273a'],
+  box: ['#e9dfcc', '#ffffff', '#b98d5f', '#f4c9c9', '#c4d6e4', '#23273a'],
+  env: ['#efe6d6', '#ffffff', '#c79c6c', '#f6d1cf', '#cfe0d2', '#232f5a'],
+  tag: ['#f3ead9', '#ffffff', '#c79c6c', '#f6d1cf', '#cfe0d2', '#e5173f', '#23273a'],
+  tagink: ['#1c1014', '#5a1626', '#14342b', '#1d2c5a', '#e5173f', '#fdf8ef'],
+  cord: ['#c9a56a', '#fdf8ef', '#e5173f', '#2f5a45', '#7fa6c4', '#23273a'],
+  bg: ['#ffffff', '#ff8f6b', '#c9f0dd', '#e3d8ff', '#e5173f', '#14342b'],
+  ink: ['#1c1014', '#5a1626', '#14342b', '#1d2c5a', '#fdf8ef'],
+  acc: ['#e5173f', '#c9952c', '#1f7fd1', '#2f9e6b', '#6b4de0', '#ff6a3d', '#ffffff'],
 };
-const TEXT_GROUPS = { '#tx-card': CARD_TEXTS, '#tx-back': BACK_TEXTS, '#tx-wrap': WRAP_TEXTS, '#tx-cta': ['cta'] };
 
 /** Which side of the gift to show while something is being edited. */
-const VIEW_OF_COLOR = { box: 'caja', env: 'sobre', bg: 'carta', ink: 'carta', acc: 'carta' };
+const VIEW_OF_COLOR = {
+  seal: 'sello', wax: 'sobre', box: 'caja', env: 'sobre', tag: 'etiqueta', tagink: 'etiqueta', cord: 'etiqueta',
+  bg: 'carta', ink: 'carta', acc: 'carta',
+};
 const VIEW_OF_SLOT = {
-  tag1: 'etiqueta', tag2: 'etiqueta', tag3: 'etiqueta2', tag4: 'etiqueta2', ring: 'sello', box1: 'caja', box2: 'caja',
-  lid: 'tapa', brand: 'tapa', env: 'sobre', seal: 'sobre', cta: 'boton', bhead: 'reverso', foil: 'reverso', btext: 'reverso',
+  tag1: 'etiqueta', tag3: 'etiqueta2', ring: 'sello', box1: 'caja', box2: 'caja',
+  lid: 'tapa', brand: 'tapa', seal: 'sello', cta: 'boton', bhead: 'reverso', foil: 'reverso', btext: 'reverso',
 };
 const VIEW_OF_FIELD = {
-  to: 'carta', from: 'carta', title: 'carta', msg: 'carta', finish: 'carta', hand: 'carta', tz: 'carta', secret: 'reverso',
-  pt: 'regalo', rw: 'regalo', rf: 'regalo', pf: 'regalo', locked: 'regalo', lock: 'regalo', nobrand: 'tapa',
+  title: 'carta', msg: 'carta', finish: 'carta', hand: 'carta', tz: 'carta', secret: 'reverso',
+  pt: 'regalo', rw: 'regalo', rf: 'regalo', pf: 'regalo', locked: 'regalo', lock: 'regalo', nobrand: 'tapa', hastag: 'etiqueta',
 };
-const FLIP = { carta: 'reverso', boton: 'reverso', reverso: 'carta', etiqueta: 'etiqueta2', etiqueta2: 'etiqueta' };
+const HOME = {
+  'p-paper': 'regalo', 'p-ribbon': 'regalo', 'p-seal': 'sello', 'p-box': 'caja',
+  'c-msg': 'carta', 'c-design': 'carta', 'c-color': 'carta', 'c-sign': 'carta', 'c-back': 'reverso', 'c-magic': 'carta',
+};
+const FLIP = { caja: 'tapa', tapa: 'caja', carta: 'reverso', boton: 'reverso', reverso: 'carta', etiqueta: 'etiqueta2', etiqueta2: 'etiqueta' };
 const TEXT_FIELDS = ['to', 'from', 'title', 'msg', 'url', 'secret', 'pt'];
 const RADIOS = { finish: 'mate', hand: 'fina', tz: '1', rf: 'satin', pf: 'satin', rw: '1' };
 const MAX_SIGNATURE_POINTS = 340;
@@ -61,8 +69,9 @@ export class Studio {
   constructor(app, ui) {
     this.app = app;
     this.ui = ui;
-    this.tab = 'mensaje';
-    this.sub = {};
+    this.tab = 'papel';
+    this.part = 'card';
+    this.sub = { p: 'p-paper', c: 'c-msg' };
     this.pickers = [];
     this.share = new ShareDialog(app, ui);
   }
@@ -76,7 +85,7 @@ export class Studio {
   }
 
   previewsLock() {
-    return this.ui.mode === 'studio' && this.tab === 'magia' && this.draft.lock > Date.now();
+    return this.ui.mode === 'studio' && this.where() === 'c-magic' && this.draft.lock > Date.now();
   }
 
   /* ---- open and close ---- */
@@ -99,6 +108,7 @@ export class Studio {
 
   close() {
     $('#studio').classList.remove('on');
+    $('#view-name').hidden = true;
     setTimeout(() => {
       if (this.ui.mode !== 'studio') $('#studio').hidden = true;
     }, 350);
@@ -114,6 +124,7 @@ export class Studio {
     const { draft, form } = this;
     for (const name of TEXT_FIELDS) form[name].value = draft[name] || '';
     form.nobrand.checked = !!draft.nobrand;
+    form.hastag.checked = !draft.notag;
     form.locked.checked = !!draft.lock;
     form.lock.value = draft.lock ? localTime(draft.lock) : '';
     $('#lock-field').hidden = !draft.lock;
@@ -136,14 +147,17 @@ export class Studio {
       if (!name || name === 'photo') return;
       this.readForm();
       this.sync();
-      this.changed(name === 'rw' || name === 'nobrand' || name === 'pt');
+      this.changed(name === 'rw' || name === 'pt' || name === 'hastag');
+      this.look(this.viewOfField(name));
     });
-    node.addEventListener('focusin', (event) => this.look(VIEW_OF_FIELD[event.target.name]));
+    node.addEventListener('focusin', (event) => this.look(this.viewOfField(event.target.name)));
     node.addEventListener('submit', (event) => {
       event.preventDefault();
       this.readForm();
       this.submit();
     });
+    $$('[data-part]').forEach((button) => button.addEventListener('click', () => this.showPart(button.dataset.part)));
+    $('#view-name').addEventListener('click', () => this.turn());
     $$('[data-sub]').forEach((chip) => chip.addEventListener('click', () => this.showSub(chip.dataset.sub)));
     $$('[data-tab]').forEach((tab, i, tabs) => {
       tab.addEventListener('click', () => this.showTab(tab.dataset.tab));
@@ -258,8 +272,9 @@ export class Studio {
   }
 
   buildColors() {
-    for (const [selector, rows] of Object.entries(COLOR_ROWS)) {
-      for (const [key, colors] of Object.entries(rows)) {
+    for (const root of $$('[data-cols]')) {
+      for (const key of root.dataset.cols.split(' ')) {
+        const colors = COLORS[key];
         const rail = el('div', { class: 'rail', 'data-col': key });
         const dot = (value, fill, cls = '') => {
           const button = el('button', { type: 'button', class: `dot soft ${cls}`, 'data-c': value }, el('i'));
@@ -279,14 +294,14 @@ export class Studio {
         });
         rail.append(el('label', { class: 'dot soft own' }, el('i'), input));
         const legend = el('legend', { class: 'legend', 'data-t': `color.${key}` });
-        $(selector).append(el('fieldset', { class: 'tight' }, legend, rail));
+        root.append(el('fieldset', { class: 'tight' }, legend, rail));
       }
     }
   }
 
   buildTexts() {
-    for (const [selector, slots] of Object.entries(TEXT_GROUPS)) {
-      for (const slot of slots) {
+    for (const root of $$('[data-texts]')) {
+      for (const slot of root.dataset.texts.split(' ')) {
         const input = el('input', { id: `x-${slot}`, maxlength: TEXT_SLOTS[slot].max, enterkeyhint: 'done' });
         const undo = el('button', { type: 'button', class: 'undo' }, icon('again'));
         const label = el('label', { for: `x-${slot}`, 'data-t': `slot.${slot}` });
@@ -304,7 +319,7 @@ export class Studio {
           input.value = textOf(this.gift(), slot);
           input.focus();
         });
-        $(selector).append(field);
+        root.append(field);
       }
     }
   }
@@ -363,9 +378,21 @@ export class Studio {
     $$('[data-pane]').forEach((pane) => {
       pane.hidden = pane.dataset.pane !== id;
     });
-    $('#studio .scroll').scrollTop = 0;
-    this.refreshPane();
-    this.look(this.homeView());
+    this.arrive();
+  }
+
+  /** Which of the two cards is being written: the tag outside or the card inside. */
+  showPart(part) {
+    this.part = part;
+    $$('[data-part]').forEach((button) =>
+      button.setAttribute('aria-pressed', String(button.dataset.part === part)),
+    );
+    $$('[data-partpane]').forEach((pane) => {
+      pane.hidden = pane.dataset.partpane !== part;
+    });
+    // Both cards carry the same names: there is only one pair of fields, and it moves along.
+    $(`[data-names=${part}]`).append($('#names'));
+    this.arrive();
   }
 
   showSub(id) {
@@ -377,28 +404,66 @@ export class Studio {
     $$(`[data-subpane^="${group}-"]`).forEach((pane) => {
       pane.hidden = pane.dataset.subpane !== id;
     });
+    this.arrive();
+  }
+
+  arrive() {
+    // Keep the chosen section in sight when the row of sections is wider than the panel.
+    for (const chip of $$('.subs [aria-pressed=true]')) {
+      const rail = chip.parentElement;
+      rail.scrollLeft = chip.offsetLeft - (rail.clientWidth - chip.offsetWidth) / 2;
+    }
     $('#studio .scroll').scrollTop = 0;
     this.refreshPane();
     this.look(this.homeView());
   }
 
+  /** The section on screen. */
+  where() {
+    if (this.tab === 'papel') return this.sub.p;
+    return this.part === 'tag' ? 'tag' : this.sub.c;
+  }
+
   homeView() {
-    if (this.tab === 'papel') return this.sub.p === 'p-textos' ? 'etiqueta' : 'regalo';
-    if (this.tab === 'tarjeta') return this.sub.t === 't-reverso' ? 'reverso' : 'carta';
-    if (this.tab === 'magia' && this.draft.lock) return 'regalo';
-    return 'carta';
+    const where = this.where();
+    if (where === 'tag') return 'etiqueta';
+    return where === 'c-magic' && this.draft.lock ? 'regalo' : HOME[where];
+  }
+
+  viewOfField(name) {
+    if (name === 'to') return this.part === 'tag' ? 'etiqueta' : 'carta';
+    if (name === 'from') return this.part === 'tag' ? 'etiqueta2' : 'carta';
+    return VIEW_OF_FIELD[name];
   }
 
   look(view) {
     if (!view || this.ui.mode !== 'studio') return;
+    if (view.startsWith('etiqueta') && this.draft.notag) view = 'regalo';
     document.body.dataset.view = view;
     if (this.app.view !== view) this.app.setStudioView(view);
     $('#cta-demo').textContent = textOf(this.gift(), 'cta') || t('ui.openGift');
+    this.nameView();
+  }
+
+  /** Says what is being shown above the panel; a tap on it turns it over. */
+  nameView() {
+    const { view } = this.app;
+    const node = $('#view-name');
+    const turns = !!FLIP[view] || view === 'sobre';
+    node.hidden = !view || view === 'boton' || this.previewsLock();
+    node.disabled = !turns;
+    $('span', node).textContent = t(`view.${view}`);
+    $('.icon', node).toggleAttribute('hidden', !turns);
+    node.setAttribute('aria-label', turns ? `${t(`view.${view}`)}. ${t('studio.turn')}` : t(`view.${view}`));
+  }
+
+  turn() {
+    const { exp } = this.app;
+    if (exp && exp.cardView) this.tapProp(exp.cardView);
   }
 
   /** A tap on the 3D preview: turn it over, or look at the other part of the box. */
   tapProp(view) {
-    if (view.fam === 'caja') return this.look(view.kind === 'caja' ? 'tapa' : 'caja');
     if (view.fam === 'sello') return;
     this.app.sound.whoosh(0.3);
     if (view.fam === 'sobre') view.side++;
@@ -412,14 +477,24 @@ export class Studio {
       input.scrollIntoView({ block: 'center' });
       input.select();
     };
-    if (slot === 'title' || slot === 'msg') {
-      this.showTab('mensaje');
-      return focus($(`#f-${slot}`));
-    }
+    if (slot === 'sig') return this.reveal($('#pad'));
+    const input = $({ title: '#f-title', msg: '#f-msg', sign: '#f-from' }[slot] || `#x-${slot}`);
+    this.reveal(input);
+    focus(input);
+  }
+
+  /** Opens the tab, card and section a control lives in. */
+  reveal(node) {
+    const pane = node.closest('[data-subpane]');
+    const part = node.closest('[data-partpane]');
+    this.showTab(node.closest('[data-pane]').dataset.pane);
+    if (part && this.part !== part.dataset.partpane) this.showPart(part.dataset.partpane);
+    if (pane) this.showSub(pane.dataset.subpane);
+  }
+
+  openTag() {
     this.showTab('tarjeta');
-    if (slot === 'sig') return this.showSub('t-firma');
-    this.showSub(BACK_TEXTS.includes(slot) ? 't-reverso' : 't-textos');
-    focus($(`#x-${slot}`));
+    this.showPart('tag');
   }
 
   /* ---- draft ---- */
@@ -436,6 +511,7 @@ export class Studio {
       tz: Number(picked.tz),
       rw: Number(picked.rw),
       nobrand: form.nobrand.checked,
+      notag: !form.hastag.checked,
       lock: this.readLock(),
     };
     $('#msg-count').textContent = `${form.msg.value.length}/${LIMITS.msg}`;
@@ -508,6 +584,7 @@ export class Studio {
     for (const [name, initial] of Object.entries(RADIOS)) {
       for (const input of $$(`input[name=${name}]`)) input.checked = input.value === String(draft[name] ?? initial);
     }
+    $('#tag-fields').hidden = !!draft.notag;
     $('#pt-field').hidden = draft.pattern !== 'texto';
     $('#style-note').textContent = t(`style.${draft.style}.1`);
     $('#effect-note').textContent = t(`effect.${draft.effect || 'confetti'}.1`);
@@ -693,7 +770,7 @@ export class Studio {
   submit() {
     const { form } = this;
     const complain = (field, message) => {
-      this.showTab('mensaje');
+      this.reveal(field);
       field.focus();
       if (message) this.ui.toast(message);
     };

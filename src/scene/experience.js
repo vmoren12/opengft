@@ -1,6 +1,7 @@
 /** The whole unwrapping, phase by phase. */
 import {
   CanvasTexture,
+  CatmullRomCurve3,
   Color,
   DoubleSide,
   Euler,
@@ -13,13 +14,14 @@ import {
   PlaneGeometry,
   Quaternion,
   SRGBColorSpace,
+  TubeGeometry,
   Vector3,
 } from 'three';
 import { t as tr } from '../i18n/index.js';
 import { prefersReducedMotion, vibrate } from '../core/device.js';
 import { clamp, damp, easeInOutCubic, easeOutBack, lerp, smoothstep } from '../core/math.js';
 import { cardBackCanvas, cardBackMaterial, cardMaterial } from '../design/card-art.js';
-import { textOf } from '../design/texts.js';
+import { brandOf, textOf } from '../design/texts.js';
 import { resolveTheme } from '../design/theme.js';
 import { stickerCanvas, stickerPalette, tagCanvas } from '../design/wrap-art.js';
 import { BOX, buildBox, buildWrap, bumpTexture } from './box.js';
@@ -445,7 +447,23 @@ export const GiftExperience = class {
       };
       t.add(
         o(tagCanvas(i, textOf(r, 'tag1'), textOf(r, 'tag2'), 'front'), 0),
-        o(tagCanvas(i, textOf(r, 'tag3'), textOf(r, 'tag4'), 'back', !r.nobrand), Math.PI),
+        o(tagCanvas(i, textOf(r, 'tag3'), textOf(r, 'tag4'), 'back', brandOf(r)), Math.PI),
+      );
+      // A piece of its cord, so it is clear that this is the tag that hangs from the ribbon.
+      const hole = 0.242;
+      const cord = new CatmullRomCurve3([
+        new Vector3(-0.012, 1.1, 0),
+        new Vector3(-0.022, hole + 0.12, 0.006),
+        new Vector3(-0.004, hole - 0.012, 0.009),
+        new Vector3(0.004, hole - 0.012, -0.009),
+        new Vector3(0.022, hole + 0.12, -0.006),
+        new Vector3(0.012, 1.1, 0),
+      ]);
+      t.add(
+        new Mesh(
+          new TubeGeometry(cord, 60, 0.0035, 6),
+          new MeshStandardMaterial({ color: i.tag.string, roughness: 0.85 }),
+        ),
       );
     } else if (e === 'sello') {
       const n = stickerPalette(i);

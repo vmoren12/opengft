@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 (2026-12-23)
+
+- The studio has two sections: the wrapping, and the card. The card section makes clear whether you are editing the tag outside or the card inside, and every setting lives in one place.
+- The tag can be removed. New colours for the tag, its cord, the sticker and the wax seal.
+- Your own word can replace the opengft mark on the lid, the card, the tag and the keepsake.
+- Glossy paper has a gentler, more natural gleam. The sample gift is satin.
+- The card is centred on the screen when it comes out of the envelope.
+- New logo and icon, and a language menu in the style of the app.
+
 ## 1.0.0 (2026-12-23)
 
 First public version.
