@@ -6,7 +6,7 @@
 
 [Castellano](#castellano) · [English](#english)
 
-![El regal embolicat, el paper mig estripat, la targeta oberta i l'estudi per personalitzar-lo](docs/img/preview.jpg)
+![El regal embolicat, la cinta desfeta, la targeta oberta i l'estudi per personalitzar-lo](docs/img/preview.jpg)
 
 ## Què fa
 
