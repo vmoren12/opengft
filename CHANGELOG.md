@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 (2026-12-23)
+
+- The ribbon falls as it did in 1.1.0: holding it on the box made it tremble.
+
 ## 1.2.0 (2026-12-23)
 
 - The studio is easier to find your way around: Paper, Tag and Card, with every section always in sight and a button that leads to the next one. Tap any part of the gift to edit it.

@@ -70,4 +70,4 @@ Els errors i les propostes són benvinguts a [Issues](https://github.com/vmoren1
 
 ---
 
-<sub>v1.2.0 · Creat per [vmoren12](https://github.com/vmoren12) · [Llicència MIT](LICENSE) · [Components de tercers](THIRD_PARTY_NOTICES.md) · [Canvis](CHANGELOG.md)</sub>
+<sub>v1.2.1 · Creat per [vmoren12](https://github.com/vmoren12) · [Llicència MIT](LICENSE) · [Components de tercers](THIRD_PARTY_NOTICES.md) · [Canvis](CHANGELOG.md)</sub>
