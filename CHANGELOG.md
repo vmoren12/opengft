@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 (2026-12-23)
+
+- The untied ribbon rests on the box, still, until you give it a small push; then it loses its grip and slides off.
+- Fixed the cause of the trembling: the part still hanging was being flattened as if it already lay on the floor.
+- The finger hint now points at the ribbon on the lid.
+
 ## 1.2.1 (2026-12-23)
 
 - The ribbon falls as it did in 1.1.0: holding it on the box made it tremble.

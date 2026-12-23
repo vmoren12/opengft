@@ -462,7 +462,7 @@ export const FloorPile = class {
           c.rank = Infinity;
         }
       }
-      const l = 1.1 * e;
+      const l = (i.hangs && i.hangs() ? 0.12 : 1.1) * e;
       for (let c = 0; c < a; c++) {
         const d = c * 3;
         if (r[d + 1] > t + 0.7) {
@@ -477,7 +477,8 @@ export const FloorPile = class {
           n[c] += clamp(p - n[c], -l, l);
         }
       }
-      const h = this.covered(i) ? 1 : 0;
+      // What still hangs from the box is not flattened by what lies over it.
+      const h = !(i.hangs && i.hangs()) && this.covered(i) ? 1 : 0;
       i.press += (h - i.press) * Math.min(1, e * 6);
     }
   }

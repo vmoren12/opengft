@@ -89,6 +89,20 @@ function bandPath(e, t, i, r) {
   return a;
 }
 
+/** How the untied ribbon grips the lid (world units, seconds, points). */
+const HOLD = {
+  knot: 12, // points next to the knot that spring loose when it opens
+  finger: 4, // points lifted together with the finger
+  speed: 0.12, // slower than this counts as resting
+  settle: 0.15, // resting time before it grips
+  peel: 1.25, // stretch that peels the next point off
+  nudge: 0.18, // finger travel that breaks the grip for good
+  spread: 90, // points per second that let go after that
+  slack: 1.12, // how much longer the ribbon is once it is no longer taut
+  loosen: 0.15, // slack gained per second
+  tilt: 0.75, // cosine of the box tilt beyond which nothing grips
+};
+
 export const RibbonBow = class {
   constructor(e) {
     this.exp = e;
@@ -592,6 +606,13 @@ export const RibbonBow = class {
     this.tag.geoB.computeBoundingSphere();
   }
   preStep(e) {
+    if (this.free) {
+      for (let band of this.free) {
+        if (!band.removed) {
+          this.holdBand(band, e);
+        }
+      }
+    }
     const t = this.exp;
     this.refreshColliders();
     if (this.state === 'tied' && this.grab && this.grab.type === 'tail') {
@@ -700,6 +721,7 @@ export const RibbonBow = class {
         if (
           !(a.rope.sleeping && (a.still = (a.still || 0) + 1) > 50) &&
           (a.rope.sleeping || (a.still = 0),
+          this.markHeld(a),
           a.rope.torsion(),
           a.strip.update(a.rope.pos, a.rope.nrm, a.rope.n, this.rw),
           !a.removed)
@@ -712,8 +734,11 @@ export const RibbonBow = class {
           }
           const s = touchesBox(a.rope.pos, a.rope.n, this.exp.phys);
           const o = a.rope.pins.size > 0;
-          if (!o && s && (n / a.rope.n < 0.3 || a.pulls > 1)) {
+          if (!o && s && a.nudged && !a.held) {
             a.rope.friction = 0.08;
+            if (!a.slideDir && a.push) {
+              a.slideDir = a.push;
+            }
             resolveTriangles(a, a.rope.pos, a.rope.prev, a.rope.n, this.exp.phys, e, e * 0.5, 0.7);
           } else {
             if (o) {
@@ -799,7 +824,7 @@ export const RibbonBow = class {
         friction: 0.32,
         bendMin: this.style.ribbon.kind === 'linen' ? 0.6 : 0.88,
         bendK: 0.4,
-        damping: 0.976,
+        damping: 0.95,
         floorY: BOX.floorY,
         gravity: 36,
         stiff: [
@@ -827,10 +852,11 @@ export const RibbonBow = class {
         th: 0.022,
         r: this.rw * 0.5,
         sr: 0.045,
+        hangs: () => !d.canSleep,
         onLand: () => e.app.sound.ribbonFlick(0.18),
       });
       l.forEach((v, f) => d.setPoint(f, v.x, v.y, v.z));
-      d.restFromCurrent(1.12);
+      d.restFromCurrent(1);
       const u = o ? n.rope.n - 1 : s.n;
       for (let v = 0; v < l.length; v++) {
         const f = Math.abs(v - u);
@@ -857,9 +883,20 @@ export const RibbonBow = class {
         offT: 0,
         removed: false,
         knotIndex: u,
+        axis: o ? 0 : 2,
+        held: 0,
+        rest: new Float32Array(l.length),
+        last: new Float32Array(l.length * 3).fill(NaN),
+        nudged: false,
+        front: 0,
+        slack: 1,
+        push: null,
       };
     };
     this.free = [r(this.tails[0], this.bandX, true), r(this.tails[1], this.bandZ, false)];
+    for (let n of this.free) {
+      this.holdBand(n, 0, true);
+    }
     if (!this.tagged) {
       e.event('knotReleased');
       return;
@@ -1038,6 +1075,128 @@ export const RibbonBow = class {
     e.sleeping = false;
     this.exp.app.sound.soft(0.6);
   }
+  /**
+   * Static friction. A point of the untied ribbon that comes to rest on top of
+   * the box sticks to it: it then travels with the box as a rigid support, so
+   * the rest of the ribbon hangs from it without jitter. A pull peels points
+   * off one by one and, once the ribbon has really been nudged, the grip is
+   * lost outwards from the finger and ordinary sliding takes over.
+   */
+  holdBand(band, dt, first = false) {
+    const { rope, last, rest } = band;
+    const { M, Minv } = this.exp.phys;
+    const [ex, ey, ez] = BOX.PE;
+    const grab = this.grab && this.grab.rope === rope ? this.grab : null;
+    const free = (v) => {
+      if (rope.attached[v]) {
+        rope.attached[v] = 0;
+        rest[v] = 0;
+      }
+    };
+    if (!first && band.slack < HOLD.slack) {
+      // The tension of the bow leaves the ribbon little by little.
+      const to = Math.min(HOLD.slack, band.slack + dt * HOLD.loosen);
+      for (let v = 0; v < rope.n - 1; v++) {
+        if (!(rope.attached[v] && rope.attached[v + 1])) {
+          rope.rest[v] *= to / band.slack;
+        }
+      }
+      band.slack = to;
+    }
+    if (!band.nudged) {
+      const shift = grab ? grab.target.clone().sub(grab.point) : null;
+      if ((shift && shift.length() > HOLD.nudge) || M.elements[5] < HOLD.tilt) {
+        band.nudged = true;
+        band.from = grab ? grab.index : band.knotIndex;
+        band.front = Infinity;
+        for (let v = 0; v < rope.n; v++) {
+          if (rope.attached[v]) {
+            band.front = Math.min(band.front, Math.abs(v - band.from));
+          }
+        }
+        rope.damping = 0.976;
+        rope.friction = 0.16;
+      }
+    }
+    if (grab) {
+      // Slide off sideways, towards where the finger is pushing.
+      const local = grab.target.clone().sub(grab.point).transformDirection(Minv);
+      const side = band.axis === 0 ? local.z : local.x;
+      if (Math.abs(side) > 0.2) {
+        band.push = band.axis === 0 ? [0, Math.sign(side)] : [Math.sign(side), 0];
+      }
+      for (let v = grab.index - HOLD.finger; v <= grab.index + HOLD.finger; v++) {
+        free(v);
+      }
+    }
+    if (band.nudged) {
+      band.front += dt * HOLD.spread;
+      for (let v = 0; v < rope.n; v++) {
+        if (Math.abs(v - band.from) <= band.front) {
+          free(v);
+        }
+      }
+    } else {
+      const p = new Vector3();
+      const reach = first ? HOLD.knot : 0;
+      for (let v = 0; v < rope.n; v++) {
+        if (rope.attached[v]) {
+          continue;
+        }
+        const i = v * 3;
+        p.fromArray(rope.pos, i).applyMatrix4(Minv);
+        const speed = Math.hypot(p.x - last[i], p.y - last[i + 1], p.z - last[i + 2]) / dt;
+        p.toArray(last, i);
+        const onTop = Math.abs(p.x) < ex && Math.abs(p.z) < ez && p.y > ey - 0.004 && p.y < ey + 0.04;
+        const near = grab && Math.abs(v - grab.index) <= HOLD.finger;
+        if (first ? !onTop || Math.abs(v - band.knotIndex) < reach : !onTop || near || !(speed < HOLD.speed)) {
+          rest[v] = 0;
+          continue;
+        }
+        rest[v] += dt;
+        if (first || rest[v] > HOLD.settle) {
+          rope.attached[v] = 1;
+          p.toArray(rope.local, i);
+        }
+      }
+      if (grab) {
+        // Peel: whatever is stretched against the finger's side lets go.
+        const d = (a, b) =>
+          Math.hypot(
+            rope.pos[a * 3] - rope.pos[b * 3],
+            rope.pos[a * 3 + 1] - rope.pos[b * 3 + 1],
+            rope.pos[a * 3 + 2] - rope.pos[b * 3 + 2],
+          );
+        const peel = [];
+        for (let v = 0; v < rope.n - 1; v++) {
+          if (rope.attached[v] !== rope.attached[v + 1] && d(v, v + 1) > rope.rest[v] * HOLD.peel) {
+            peel.push(rope.attached[v] ? v : v + 1);
+          }
+        }
+        peel.forEach(free);
+      }
+    }
+    band.held = 0;
+    for (let v = 0; v < rope.n; v++) {
+      band.held += rope.attached[v];
+    }
+  }
+  /** Held points skip the collision pass, so give them the normal of the lid. */
+  markHeld(band) {
+    if (!band.held) {
+      return;
+    }
+    const { rope } = band;
+    const m = this.exp.phys.M.elements;
+    for (let v = 0; v < rope.n; v++) {
+      if (rope.attached[v]) {
+        rope.contact[v] = 1;
+        rope.cn[v * 3] = m[4];
+        rope.cn[v * 3 + 1] = m[5];
+        rope.cn[v * 3 + 2] = m[6];
+      }
+    }
+  }
   autoTargets() {
     const e = this.exp;
     if (this.state === 'tied') {
@@ -1093,6 +1252,24 @@ export const RibbonBow = class {
     }
     return null;
   }
+  /** A point of the band halfway between the knot and the edge nearest the viewer. */
+  lidPoint(band) {
+    const { rope, knotIndex } = band;
+    const top = new Vector3();
+    const eye = this.exp.app.camera.position;
+    let best = new Vector3().fromArray(rope.pos, Math.floor(rope.n * 0.5) * 3);
+    let dist = Infinity;
+    for (let v = 0; v < rope.n; v++) {
+      if (rope.attached[v] && Math.abs(Math.abs(v - knotIndex) - 14) <= 1) {
+        top.fromArray(rope.pos, v * 3);
+        if (top.distanceTo(eye) < dist) {
+          dist = top.distanceTo(eye);
+          best = top.clone();
+        }
+      }
+    }
+    return best;
+  }
   hint() {
     const e = this.exp;
     if (this.state === 'tied') {
@@ -1113,14 +1290,14 @@ export const RibbonBow = class {
       };
     }
     if (this.free) {
-      const t = this.free.find((r) => !r.removed);
+      const t = this.free.find((r) => !r.removed && !r.nudged) || this.free.find((r) => !r.removed);
       if (!t) {
         return null;
       }
-      const i = new Vector3().fromArray(t.rope.pos, Math.floor(t.rope.n * 0.5) * 3);
+      const i = this.lidPoint(t);
       return {
         from: i,
-        to: i.clone().add(new Vector3(this.free.indexOf(t) ? 1 : -1, 0.5, 0)),
+        to: i.clone().add(new Vector3(t.axis ? 0.8 : 0, 0.25, t.axis ? 0 : 0.8).applyQuaternion(e.gift.quaternion)),
         text: tr('hint.ribbon'),
       };
     }
