@@ -169,10 +169,6 @@ export class UI {
     this.studio.editText(slot);
   }
 
-  openTag() {
-    this.studio.openTag();
-  }
-
   tapProp(view) {
     this.studio.tapProp(view);
   }

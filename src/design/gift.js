@@ -14,7 +14,7 @@ import {
 import { PATTERNS } from './patterns.js';
 import { EFFECT_IDS } from '../scene/effects.js';
 import { STYLES } from './styles.js';
-import { TEXT_SLOTS } from './texts.js';
+import { BLOCK_TEXTS, TEXT_SIZES, TEXT_SLOTS } from './texts.js';
 
 export const LIMITS = { to: 32, from: 32, title: 60, msg: 240, url: 600, secret: 90, pt: 24 };
 const MATERIAL_FINISHES = ['mate', 'satin', 'brillo'];
@@ -39,9 +39,10 @@ const isRecord = (value) => !!value && typeof value === 'object';
 const size = (value) =>
   value !== null && value !== '' && SIZES.includes(Number(value)) ? Number(value) : 1;
 
-function cleanText(value, max, fallback = '') {
+function cleanText(value, max, fallback = '', lines = false) {
   if (typeof value !== 'string') return fallback;
-  return value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max) || fallback;
+  const control = lines ? /[\u0000-\u0009\u000b-\u001f\u007f]/g : /[\u0000-\u001f\u007f]/g;
+  return value.replace(control, ' ').trim().slice(0, max) || fallback;
 }
 
 /** Everything that reaches the scene goes through here: drafts and links alike. */
@@ -82,14 +83,19 @@ export function cleanGift(raw) {
     tx: Object.fromEntries(
       Object.keys(TEXT_SLOTS)
         .filter((slot) => isRecord(raw.tx) && typeof raw.tx[slot] === 'string')
-        .map((slot) => [slot, cleanText(raw.tx[slot], TEXT_SLOTS[slot].max)]),
+        .map((slot) => [slot, cleanText(raw.tx[slot], TEXT_SLOTS[slot].max, '', !!TEXT_SLOTS[slot].block)]),
+    ),
+    ts: Object.fromEntries(
+      BLOCK_TEXTS.filter((slot) => isRecord(raw.ts) && Object.hasOwn(TEXT_SIZES, raw.ts[slot]) && +raw.ts[slot] !== 1).map(
+        (slot) => [slot, +raw.ts[slot]],
+      ),
     ),
     lock: Number.isFinite(+raw.lock) && +raw.lock > 0 && +raw.lock < 41e11 ? +raw.lock : 0,
   };
 }
 
 export const emptyDraft = () => ({
-  to: '', from: '', title: '', msg: '', url: '', secret: '', pt: '', style: 'atelier', sig: [], col: {}, tx: {},
+  to: '', from: '', title: '', msg: '', url: '', secret: '', pt: '', style: 'atelier', sig: [], col: {}, tx: {}, ts: {},
 });
 
 export function sampleGift() {
@@ -125,6 +131,7 @@ export function giftToHash(gift, photoParam = '') {
   if (gift.lock) out.l = Math.round(gift.lock / 6e4);
   if (Object.keys(gift.col).length) out.c = gift.col;
   if (Object.keys(gift.tx).length) out.tx = gift.tx;
+  if (Object.keys(gift.ts).length) out.ts = gift.ts;
   // The end mark lets the browser of whoever receives it notice a link that was cut short.
   return `#r=${encodeText(JSON.stringify(out))}${photoParam ? `&p=${photoParam}` : ''}&z=1`;
 }
@@ -137,7 +144,7 @@ export function giftFromHash(hash) {
     if (!parts) return { broken: true };
     const data = JSON.parse(decodeText(parts[1]));
     if (!isRecord(data)) return { broken: true };
-    const raw = { pt: data.pt, col: data.c, tx: data.tx, sig: decodeSignature(data.sg) };
+    const raw = { pt: data.pt, col: data.c, tx: data.tx, ts: data.ts, sig: decodeSignature(data.sg) };
     for (const [key, field] of FIELDS) raw[field] = data[key];
     if (data.l) raw.lock = data.l * 6e4;
     return { gift: cleanGift(raw), photoParam: parts[2] || null };

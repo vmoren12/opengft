@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 (2026-12-23)
+
+- The studio is easier to find your way around: Paper, Tag and Card, with every section always in sight and a button that leads to the next one. Tap any part of the gift to edit it.
+- Phrases on the lid and the box can take several lines, with their own size and colour.
+- Much more filling inside the box, always within its walls.
+- Once untied, the ribbon stays on the box until you pull it away.
+- New "Any occasion" theme and a calmer "Just because".
+
 ## 1.1.0 (2026-12-23)
 
 - The studio has two sections: the wrapping, and the card. The card section makes clear whether you are editing the tag outside or the card inside, and every setting lives in one place.

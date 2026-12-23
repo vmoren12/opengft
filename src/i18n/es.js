@@ -43,7 +43,7 @@ export default {
   broken: { title: 'Este enlace no está completo', text: 'Parece que se ha cortado por el camino. Pide a quien te lo envió que lo vuelva a copiar y enviar.', ok: 'Entendido' },
   about: {
     text: 'Envuelve un mensaje, una foto o un enlace y regala el momento de abrirlo.',
-    free: 'Libre, gratuita y de código abierto. Sin cuentas, sin anuncios y sin cookies: el regalo viaja dentro del enlace.',
+    free: 'Libre, gratuita y de código abierto.',
     donate: 'Hacer un donativo', source: 'Código fuente', by: 'Creado por', license: 'Licencia MIT', version: 'Versión {version}',
   },
   donate: {
@@ -52,8 +52,8 @@ export default {
   },
   studio: {
     title: 'Tu regalo', close: 'Cerrar el estudio', parts: 'Partes del regalo',
-    tabs: { papel: 'Papel', tarjeta: 'Tarjeta' },
-    subs: { paper: 'Papel', ribbon: 'Cinta', seal: 'Sello y marca', box: 'Caja y sobre', message: 'Mensaje', design: 'Diseño', colors: 'Colores', sign: 'Foto y firma', back: 'Dorso', magic: 'Magia' },
+    tabs: { papel: 'Papel', etiqueta: 'Etiqueta', tarjeta: 'Tarjeta' },
+    subs: { paper: 'Papel', ribbon: 'Cinta', seal: 'Sello', box: 'Caja', envelope: 'Sobre', message: 'Mensaje', photo: 'Foto', design: 'Diseño', colors: 'Colores', back: 'Dorso', opening: 'Apertura' },
     occasion: 'Ocasión', to: 'Para', from: 'De', gift: 'Qué regalas', message: 'Dedicatoria', link: 'Enlace al regalo',
     toPh: 'Julia', fromPh: 'Marta', giftPh: 'Nos vamos a Lisboa', messagePh: 'Escribe como se lo dirías en persona',
     messageHint: 'Se lee en la tarjeta.', linkHint: 'Entradas, reserva, tarjeta regalo o cualquier página.',
@@ -66,8 +66,8 @@ export default {
     signHint: 'Sin firma, aparece tu nombre manuscrito.', clear: 'Borrar', signFull: 'La firma ya está completa',
     photo: 'Foto', addPhoto: 'Añadir una foto', changePhoto: 'Cambiar foto', remove: 'Quitar', chosenPhoto: 'Foto elegida',
     photoError: 'No se ha podido leer la imagen. Prueba con un JPG o PNG.',
-    whichCard: 'Qué tarjeta editas', tagPart: 'Exterior', tagPartHint: 'Cuelga de la cinta', cardPart: 'Interior', cardPartHint: 'Dentro del sobre',
-    hasTag: 'Cuelga una etiqueta de la cinta', namesHint: 'Los nombres salen en las dos tarjetas y en el sobre.', turn: 'Dale la vuelta',
+    moreColors: 'Afina los colores del papel', moreTexts: 'Cambia los textos pequeños', next: 'Siguiente: {name}', sizes: ['Pequeña', 'Normal', 'Grande', 'Muy grande'],
+    hasTag: 'Cuelga una etiqueta de la cinta', namesHint: 'Los nombres salen en la etiqueta, en la tarjeta y en el sobre.', turn: 'Dale la vuelta',
     startFrom: 'Punto de partida', ribbonWidth: 'Ancho de la cinta', thin: 'Fina', mid: 'Media', wide: 'Ancha',
     ribbonFinish: 'Acabado de la cinta', paperFinish: 'Acabado del papel', matte: 'Mate', satin: 'Satinado', glossy: 'Brillante',
     noBrand: 'Sin marca opengft', noBrandHint: 'Escribe tu palabra y saldrá en la tapa, en la tarjeta y en la etiqueta.',
@@ -78,8 +78,9 @@ export default {
     needTo: 'Falta decir para quién es', needFrom: 'Falta tu nombre',
     restore: 'Restaurar: {name}', auto: 'auto', match: '{name}: a juego', other: '{name}: elegir otro color', otherShort: 'Otro color',
   },
-  view: { regalo: 'El regalo', sello: 'Sello', caja: 'Caja', tapa: 'Tapa', sobre: 'Sobre', etiqueta: 'Tarjeta exterior · delante', etiqueta2: 'Tarjeta exterior · detrás', carta: 'Tarjeta interior · delante', reverso: 'Tarjeta interior · dorso' },
+  view: { regalo: 'Toca lo que quieras cambiar', sello: 'Sello', caja: 'Caja', tapa: 'Tapa', sobre: 'Sobre', etiqueta: 'Etiqueta de fuera · delante', etiqueta2: 'Etiqueta de fuera · detrás', carta: 'Tarjeta de dentro · delante', reverso: 'Tarjeta de dentro · dorso' },
   color: {
+    lidc: 'Color de la frase de la tapa', box1c: 'Color de la frase grande', box2c: 'Color de la frase pequeña',
     seal: 'Color del sello', wax: 'Lacre del sobre', tag: 'Papel de la etiqueta', tagink: 'Tinta de la etiqueta', cord: 'Cordel',
     cta: 'Acento: botones y papel', paper: 'Solo el papel de regalo', motif: 'Dibujo del estampado', ribbon: 'Cinta', box: 'Caja', env: 'Sobre',
     bg: 'Papel de la tarjeta', ink: 'Tinta de los textos', acc: 'Detalles: nombres, marco y lámina',
@@ -88,7 +89,7 @@ export default {
     head: 'Encabezado', mark: 'Matasellos', pase1: 'Etiqueta de arriba', pase2: 'Etiqueta de la firma', pase3: 'Bajo el código',
     bhead: 'Título del reverso', foil: 'Texto sobre la lámina', btext: 'Pie del reverso', cta: 'Botón final',
     tag1: 'Antes del nombre, delante', tag3: 'Antes del nombre, detrás', ring: 'Alrededor del sello',
-    box1: 'Frente de la caja', box2: 'Debajo', lid: 'Frase de la tapa', brand: 'Tu palabra', seal: 'Letra del sello y el lacre',
+    box1: 'Frase grande de delante', box2: 'Frase pequeña de delante', lid: 'Frase de la tapa', brand: 'Tu palabra', seal: 'Letra del sello y el lacre',
   },
   style: {
     atelier: ['Atelier', 'Rojo cereza y satén champán'], nordic: ['Bosque nórdico', 'Abeto, lino y kraft'],
@@ -97,7 +98,7 @@ export default {
   design: { clasica: 'Clásica', postal: 'Postal', deco: 'Gala', cartel: 'Cartel', pase: 'Pase' },
   font: { gloock: 'Editorial', hanken: 'Moderna', caveat: 'A mano', bagel: 'Fiesta' },
   finish: { mate: 'Mate', foil: 'Dorado', holo: 'Holográfico' },
-  stamp: { none: 'Ninguno', corazon: 'Corazón', avion: 'Avión', estrella: 'Estrella', tarta: 'Tarta', abeto: 'Abeto', nota: 'Nota', sol: 'Sol' },
+  stamp: { none: 'Ninguno', regalo: 'Regalo', corazon: 'Corazón', avion: 'Avión', estrella: 'Estrella', tarta: 'Tarta', abeto: 'Abeto', nota: 'Nota', sol: 'Sol' },
   cardPaper: { auto: 'A juego', marfil: 'Marfil', niebla: 'Niebla', salvia: 'Salvia', rosa: 'Rosa', sol: 'Sol', noche: 'Noche' },
   pattern: {
     auto: 'El suyo', ramas: 'Ramitas', bosque: 'Bosque', cielo: 'Constelación', ondas: 'Ondas', lunares: 'Lunares', rayas: 'Rayas', cuadros: 'Cuadros',
@@ -108,6 +109,7 @@ export default {
     stardust: ['Polvo de estrellas', 'Un remolino que brilla'], streamers: ['Serpentinas', 'Dos cañones de fiesta'],
   },
   occasion: {
+    generico: ['Genérico', 'Un regalo para ti', 'Lo he elegido pensando en ti. Ábrelo poco a poco.'],
     navidad: ['Navidad', 'Feliz Navidad', 'El mejor regalo es tenerte cerca. Lo demás ábrelo despacio.'],
     cumple: ['Cumpleaños', '¡Feliz cumpleaños!', 'Que este año te traiga tantas alegrías como las que tú repartes.'],
     amor: ['Amor', 'Te elijo cada día', 'Y hoy, además, te lo digo por escrito.'],

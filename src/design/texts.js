@@ -32,9 +32,10 @@ export const TEXT_SLOTS = {
   tag3: { max: 14, def: def('tag3') },
   tag4: { max: 24, def: (g) => g.from },
   ring: { max: 22, def: def('ring') },
-  box1: { max: 28, def: def('box1') },
-  box2: { max: 30, def: def('box2') },
-  lid: { max: 46, def: def('lid') },
+  // block: several lines, with their own size (gift.ts) and colour (gift.col)
+  box1: { max: 60, def: def('box1'), block: 'box1c' },
+  box2: { max: 80, def: def('box2'), block: 'box2c' },
+  lid: { max: 120, def: def('lid'), block: 'lidc' },
   env: { max: 24, def: (g) => g.to },
   brand: { max: 14, def: (g) => initialOf(g.from), on: (g) => g.nobrand },
   seal: { max: 2, def: (g) => initialOf(g.from), on: (g) => g.nobrand },
@@ -48,3 +49,8 @@ export const textOf = (gift, slot) =>
 
 /** The small mark printed on the card, the tag and the lid: ours, or the sender's own word. */
 export const brandOf = (gift) => (gift.nobrand ? textOf(gift, 'brand') : 'opengft');
+
+/** Texts of several lines that can be resized, and the factor of each size. */
+export const BLOCK_TEXTS = Object.keys(TEXT_SLOTS).filter((slot) => TEXT_SLOTS[slot].block);
+export const TEXT_SIZES = [0.75, 1, 1.35, 1.8];
+export const sizeOf = (gift, slot) => TEXT_SIZES[(gift.ts && gift.ts[slot]) ?? 1];

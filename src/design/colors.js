@@ -4,7 +4,7 @@ import { Color } from 'three';
 export const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 export const COLOR_KEYS = [
-  'cta', 'paper', 'motif', 'ribbon', 'seal', 'wax', 'box', 'env', 'tag', 'tagink', 'cord', 'bg', 'ink', 'acc',
+  'cta', 'paper', 'motif', 'ribbon', 'seal', 'wax', 'box', 'lidc', 'box1c', 'box2c', 'env', 'tag', 'tagink', 'cord', 'bg', 'ink', 'acc',
 ];
 
 export const luminance = (e) => {

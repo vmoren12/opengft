@@ -433,6 +433,7 @@ export class App {
     this.sound.ensure();
     this.pointers.set(event.pointerId, { x, y });
     this.lastMove = performance.now();
+    this.tapped = this.pointers.size === 1 && this.studio && !this.exp.cardView ? { x, y, far: 0 } : null;
     if (this.pointers.size === 1) {
       const turning = event.button === 2 || event.shiftKey || event.altKey;
       this.gesture = !turning && this.exp && this.exp.down(x, y) ? 'interact' : 'rotate';
@@ -461,6 +462,7 @@ export class App {
     const dt = Math.max(0.001, (now - this.lastMove) / 1000);
     const dx = x - pointer.x;
     const dy = y - pointer.y;
+    if (this.tapped) this.tapped.far = Math.max(this.tapped.far, Math.hypot(x - this.tapped.x, y - this.tapped.y));
     pointer.x = x;
     pointer.y = y;
     this.lastMove = now;
@@ -479,6 +481,11 @@ export class App {
     if (this.gesture === 'interact') this.exp.up();
     if (this.gesture === 'rotate' || this.gesture === 'multi') this.exp.rotateEnd();
     this.gesture = null;
+    if (this.tapped && this.tapped.far < 9) {
+      const part = this.exp.partAt(this.tapped.x, this.tapped.y);
+      if (part) this.ui.studio.openSection(part);
+    }
+    this.tapped = null;
   }
 
   onKey(event) {

@@ -6,7 +6,7 @@
 
 [Castellano](#castellano) · [English](#english)
 
-![El regal embolicat, l'estudi amb la secció Paper, l'etiqueta exterior i la targeta oberta](docs/img/preview.jpg)
+![El regal embolicat, l'estudi amb les seccions del paper, l'etiqueta, la caixa oberta amb la palla i la targeta](docs/img/preview.jpg)
 
 ## Què fa
 
@@ -70,4 +70,4 @@ Els errors i les propostes són benvinguts a [Issues](https://github.com/vmoren1
 
 ---
 
-<sub>v1.1.0 · Creat per [vmoren12](https://github.com/vmoren12) · [Llicència MIT](LICENSE) · [Components de tercers](THIRD_PARTY_NOTICES.md) · [Canvis](CHANGELOG.md)</sub>
+<sub>v1.2.0 · Creat per [vmoren12](https://github.com/vmoren12) · [Llicència MIT](LICENSE) · [Components de tercers](THIRD_PARTY_NOTICES.md) · [Canvis](CHANGELOG.md)</sub>

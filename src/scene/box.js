@@ -12,10 +12,10 @@ import {
   SRGBColorSpace,
   Vector3,
 } from 'three';
-import { FONT_SANS, FONT_SCRIPT, createCanvas, paperBumpCanvas } from '../design/canvas.js';
+import { FONT_SANS, FONT_SCRIPT, createCanvas, fillBlock, fitBlock, paperBumpCanvas } from '../design/canvas.js';
 import { luminance, mixColors } from '../design/colors.js';
 import { paperFinish } from '../design/finishes.js';
-import { textOf } from '../design/texts.js';
+import { brandOf, sizeOf, textOf } from '../design/texts.js';
 import { boardCanvas, embossCanvas, liningCanvas, wrapFaceCanvas } from '../design/wrap-art.js';
 import { RoundedBoxGeometry } from './rounded-box.js';
 
@@ -244,25 +244,41 @@ export function buildBox(e, t, i) {
   L.position.set(0, -a / 2 + o + 0.001, 0);
   L.rotation.x = -Math.PI / 2;
   g.add(L);
-  const D = createCanvas(900, 300);
+  const D = createCanvas(1500, 680);
   {
     const ie = D.getContext('2d');
-    ie.fillStyle = e.box.foil
+    const ink = e.box.foil
       ? mixColors(e.box.foil[0], luminance(e.box.color) > 0.3 ? '#2a1505' : '#ffffff', 0.5)
       : e.box.ink;
+    const { col } = t;
+    const [big, small] = [
+      ['box1', 150, FONT_SCRIPT, '', 400],
+      ['box2', 54, FONT_SANS, '500', 230],
+    ].map(([slot, px, family, weight, height]) => {
+      const text = textOf(t, slot);
+      const font = (size) => `${weight} ${size}px ${family}`;
+      const block = fitBlock(ie, text, { size: px * sizeOf(t, slot), font, width: 1400, height });
+      return { block: text ? block : { lines: [], height: 0 }, font: ie.font, color: col[`${slot}c`] };
+    });
     ie.textAlign = 'center';
-    ie.globalAlpha = 0.85;
-    ie.font = `92px ${FONT_SCRIPT}`;
-    ie.fillText(textOf(t, 'box1'), 450, 170);
-    ie.globalAlpha = 0.55;
-    ie.font = `500 26px ${FONT_SANS}`;
-    ie.fillText(textOf(t, 'box2'), 450, 236);
+    ie.textBaseline = 'middle';
+    const gap = big.block.height && small.block.height ? 14 : 0;
+    const top = (D.height - big.block.height - gap - small.block.height) / 2;
+    ie.font = big.font;
+    ie.fillStyle = big.color || ink;
+    ie.globalAlpha = big.color ? 1 : 0.9;
+    fillBlock(ie, big.block, 750, top);
+    ie.font = small.font;
+    ie.fillStyle = small.color || ink;
+    ie.globalAlpha = small.color ? 1 : 0.75;
+    fillBlock(ie, small.block, 750, top + big.block.height + gap);
   }
   const k = new CanvasTexture(D);
   k.colorSpace = SRGBColorSpace;
+  k.anisotropy = 4;
   const N = f(
-    0.9,
-    0.3,
+    1.5,
+    0.68,
     new MeshStandardMaterial({
       map: k,
       transparent: true,
@@ -270,7 +286,7 @@ export function buildBox(e, t, i) {
       depthWrite: false,
     }),
   );
-  N.position.set(0, -a / 2 + (a - s) * 0.45, y / 2 + 0.0015);
+  N.position.set(0, -a / 2 + (a - s) * 0.47, y / 2 + 0.0015);
   g.add(N);
   l.add(g);
   const U = new Group();
@@ -285,26 +301,24 @@ export function buildBox(e, t, i) {
   B.position.set(0, a / 2 - o - 0.001, 0);
   B.rotation.x = Math.PI / 2;
   H.add(B);
-  const j = textOf(t, 'lid');
-  const K = t.nobrand ? textOf(t, 'brand') || ' ' : null;
-  const le = new CanvasTexture(
-    boardCanvas(e, 1.8, 1.8, 300, {
-      wordmark: true,
-      phrase: j,
-      seed: 8,
-      mark: K,
-    }),
-  );
+  const lid = {
+    mark: brandOf(t).trim(),
+    phrase: textOf(t, 'lid'),
+    phraseColor: t.col.lidc,
+    scale: sizeOf(t, 'lid'),
+  };
+  const le = new CanvasTexture(boardCanvas(e, 1.8, 1.8, 400, { lid, seed: 8 }));
   le.colorSpace = SRGBColorSpace;
   le.anisotropy = 4;
-  const me = embossCanvas(1.8, 1.8, 300, j, K);
+  const me = embossCanvas(1.8, 1.8, 400, lid);
   const Y = new CanvasTexture(me);
   let ee = null;
   if (e.box.foil) {
     const ie = createCanvas(me.width, me.height);
     const _e = ie.getContext('2d');
     _e.filter = 'invert(1) contrast(3)';
-    _e.drawImage(me, 0, 0);
+    // A phrase with its own colour is ink, not foil.
+    _e.drawImage(lid.phraseColor ? embossCanvas(1.8, 1.8, 400, lid, true) : me, 0, 0);
     ee = new CanvasTexture(ie);
   }
   const ue = new MeshStandardMaterial({

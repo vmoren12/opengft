@@ -43,7 +43,7 @@ export default {
   broken: { title: 'Aquest enllaç no està sencer', text: 'Sembla que s’ha tallat pel camí. Demana a qui te l’ha enviat que el torni a copiar i enviar.', ok: 'Entesos' },
   about: {
     text: 'Embolica un missatge, una foto o un enllaç i regala el moment d’obrir-lo.',
-    free: 'Lliure, gratuïta i de codi obert. Sense comptes, sense anuncis i sense galetes: el regal viatja dins de l’enllaç.',
+    free: 'Lliure, gratuïta i de codi obert.',
     donate: 'Fes un donatiu', source: 'Codi font', by: 'Creat per', license: 'Llicència MIT', version: 'Versió {version}',
   },
   donate: {
@@ -52,8 +52,8 @@ export default {
   },
   studio: {
     title: 'El teu regal', close: 'Tanca l’estudi', parts: 'Parts del regal',
-    tabs: { papel: 'Paper', tarjeta: 'Targeta' },
-    subs: { paper: 'Paper', ribbon: 'Cinta', seal: 'Segell i marca', box: 'Caixa i sobre', message: 'Missatge', design: 'Disseny', colors: 'Colors', sign: 'Foto i firma', back: 'Dors', magic: 'Màgia' },
+    tabs: { papel: 'Paper', etiqueta: 'Etiqueta', tarjeta: 'Targeta' },
+    subs: { paper: 'Paper', ribbon: 'Cinta', seal: 'Segell', box: 'Caixa', envelope: 'Sobre', message: 'Missatge', photo: 'Foto', design: 'Disseny', colors: 'Colors', back: 'Dors', opening: 'Obertura' },
     occasion: 'Ocasió', to: 'Per a', from: 'De', gift: 'Què regales', message: 'Dedicatòria', link: 'Enllaç al regal',
     toPh: 'Júlia', fromPh: 'Marta', giftPh: 'Ens n’anem a Lisboa', messagePh: 'Escriu-ho com li diries en persona',
     messageHint: 'Es llegeix a la targeta.', linkHint: 'Entrades, reserva, targeta regal o qualsevol pàgina.',
@@ -66,8 +66,8 @@ export default {
     signHint: 'Sense firma, surt el teu nom manuscrit.', clear: 'Esborra', signFull: 'La firma ja està completa',
     photo: 'Foto', addPhoto: 'Afegeix una foto', changePhoto: 'Canvia la foto', remove: 'Treu', chosenPhoto: 'Foto triada',
     photoError: 'No s’ha pogut llegir la imatge. Prova amb un JPG o PNG.',
-    whichCard: 'Quina targeta edites', tagPart: 'Exterior', tagPartHint: 'Penja de la cinta', cardPart: 'Interior', cardPartHint: 'Dins del sobre',
-    hasTag: 'Penja una etiqueta a la cinta', namesHint: 'Els noms surten a totes dues targetes i al sobre.', turn: 'Gira-ho',
+    moreColors: 'Afina els colors del paper', moreTexts: 'Canvia els textos petits', next: 'Següent: {name}', sizes: ['Petita', 'Normal', 'Gran', 'Molt gran'],
+    hasTag: 'Penja una etiqueta a la cinta', namesHint: 'Els noms surten a l’etiqueta, a la targeta i al sobre.', turn: 'Gira-ho',
     startFrom: 'Punt de partida', ribbonWidth: 'Amplada de la cinta', thin: 'Fina', mid: 'Mitjana', wide: 'Ampla',
     ribbonFinish: 'Acabat de la cinta', paperFinish: 'Acabat del paper', matte: 'Mat', satin: 'Setinat', glossy: 'Brillant',
     noBrand: 'Sense marca opengft', noBrandHint: 'Escriu la teva paraula i sortirà a la tapa, a la targeta i a l’etiqueta.',
@@ -78,8 +78,9 @@ export default {
     needTo: 'Falta dir per a qui és', needFrom: 'Falta el teu nom',
     restore: 'Restaura: {name}', auto: 'auto', match: '{name}: a joc', other: '{name}: tria un altre color', otherShort: 'Un altre color',
   },
-  view: { regalo: 'El regal', sello: 'Segell', caja: 'Caixa', tapa: 'Tapa', sobre: 'Sobre', etiqueta: 'Targeta exterior · davant', etiqueta2: 'Targeta exterior · darrere', carta: 'Targeta interior · davant', reverso: 'Targeta interior · dors' },
+  view: { regalo: 'Toca el que vulguis canviar', sello: 'Segell', caja: 'Caixa', tapa: 'Tapa', sobre: 'Sobre', etiqueta: 'Etiqueta de fora · davant', etiqueta2: 'Etiqueta de fora · darrere', carta: 'Targeta de dins · davant', reverso: 'Targeta de dins · dors' },
   color: {
+    lidc: 'Color de la frase de la tapa', box1c: 'Color de la frase gran', box2c: 'Color de la frase petita',
     seal: 'Color del segell', wax: 'Lacre del sobre', tag: 'Paper de l’etiqueta', tagink: 'Tinta de l’etiqueta', cord: 'Cordill',
     cta: 'Accent: botons i paper', paper: 'Només el paper de regal', motif: 'Dibuix de l’estampat', ribbon: 'Cinta', box: 'Caixa', env: 'Sobre',
     bg: 'Paper de la targeta', ink: 'Tinta dels textos', acc: 'Detalls: noms, marc i làmina',
@@ -88,7 +89,7 @@ export default {
     head: 'Encapçalament', mark: 'Mata-segells', pase1: 'Etiqueta de dalt', pase2: 'Etiqueta de la firma', pase3: 'Sota el codi',
     bhead: 'Títol del dors', foil: 'Text sobre la làmina', btext: 'Peu del dors', cta: 'Botó final',
     tag1: 'Abans del nom, davant', tag3: 'Abans del nom, darrere', ring: 'Al voltant del segell',
-    box1: 'Davant de la caixa', box2: 'A sota', lid: 'Frase de la tapa', brand: 'La teva paraula', seal: 'Lletra del segell i el lacre',
+    box1: 'Frase gran del davant', box2: 'Frase petita del davant', lid: 'Frase de la tapa', brand: 'La teva paraula', seal: 'Lletra del segell i el lacre',
   },
   style: {
     atelier: ['Atelier', 'Vermell cirera i setí xampany'], nordic: ['Bosc nòrdic', 'Avet, lli i kraft'],
@@ -97,7 +98,7 @@ export default {
   design: { clasica: 'Clàssica', postal: 'Postal', deco: 'Gala', cartel: 'Cartell', pase: 'Passi' },
   font: { gloock: 'Editorial', hanken: 'Moderna', caveat: 'A mà', bagel: 'Festa' },
   finish: { mate: 'Mat', foil: 'Daurat', holo: 'Hologràfic' },
-  stamp: { none: 'Cap', corazon: 'Cor', avion: 'Avió', estrella: 'Estrella', tarta: 'Pastís', abeto: 'Avet', nota: 'Nota', sol: 'Sol' },
+  stamp: { none: 'Cap', regalo: 'Regal', corazon: 'Cor', avion: 'Avió', estrella: 'Estrella', tarta: 'Pastís', abeto: 'Avet', nota: 'Nota', sol: 'Sol' },
   cardPaper: { auto: 'A joc', marfil: 'Ivori', niebla: 'Boira', salvia: 'Sàlvia', rosa: 'Rosa', sol: 'Sol', noche: 'Nit' },
   pattern: {
     auto: 'El seu', ramas: 'Branquetes', bosque: 'Bosc', cielo: 'Constel·lació', ondas: 'Ones', lunares: 'Topos', rayas: 'Ratlles', cuadros: 'Quadres',
@@ -108,6 +109,7 @@ export default {
     stardust: ['Pols d’estrelles', 'Un remolí que brilla'], streamers: ['Serpentines', 'Dos canons de festa'],
   },
   occasion: {
+    generico: ['Genèric', 'Un regal per a tu', 'L’he triat pensant en tu. Obre’l a poc a poc.'],
     navidad: ['Nadal', 'Bon Nadal', 'El millor regal és tenir-te a prop. La resta, obre-la a poc a poc.'],
     cumple: ['Aniversari', 'Per molts anys!', 'Que aquest any et porti tantes alegries com les que tu reparteixes.'],
     amor: ['Amor', 'Et trio cada dia', 'I avui, a més, t’ho dic per escrit.'],

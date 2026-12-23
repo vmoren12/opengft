@@ -920,6 +920,19 @@ export const GiftExperience = class {
         this.envelope.movePx(e, t);
     }
   }
+  /** Which part of the wrapped gift is under a point; the studio opens its settings. */
+  partAt(x, y) {
+    const hit = this.app.raycast(x, y, [this.root], true);
+    if (!hit) return null;
+    const { tag } = this.ribbon;
+    if (hit.object === tag.front || hit.object === tag.back) return 'tag';
+    for (let node = hit.object; node; node = node.parent) {
+      if (node === this.sticker.group) return 'p-seal';
+      if (node === this.paper.group) return 'p-paper';
+      if (node === this.cb.group) return 'p-box';
+    }
+    return hit.object.material === this.ribbon.mat ? 'p-ribbon' : null;
+  }
   up() {
     const e = this.active;
     if (e) {

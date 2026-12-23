@@ -7,7 +7,7 @@ import { LIMITS, cleanGift, safeUrl } from '../design/gift.js';
 import { CARD_DESIGNS, CARD_PAPERS, STAMPS, TITLE_FONTS } from '../design/options.js';
 import { PATTERNS } from '../design/patterns.js';
 import { STYLES, STYLE_IDS } from '../design/styles.js';
-import { TEXT_SLOTS, textOf } from '../design/texts.js';
+import { TEXT_SIZES, TEXT_SLOTS, textOf } from '../design/texts.js';
 import { resolveTheme } from '../design/theme.js';
 import { styleSwatchCanvas } from '../design/wrap-art.js';
 import { inEveryLang, lang, t } from '../i18n/index.js';
@@ -16,12 +16,13 @@ import { $, $$, el, icon, pathIcon } from './dom.js';
 import { ShareDialog } from './share.js';
 
 const OCCASIONS = [
+  { id: 'generico', icon: 'regalo', set: { design: 'clasica', paper: 'auto', face: 'gloock', finish: 'mate', stamp: 'none', effect: 'confetti' } },
   { id: 'navidad', icon: 'abeto', set: { design: 'clasica', paper: 'auto', face: 'gloock', finish: 'foil', stamp: 'abeto', effect: 'stardust' } },
   { id: 'cumple', icon: 'tarta', set: { design: 'cartel', paper: 'sol', face: 'bagel', finish: 'mate', stamp: 'tarta', effect: 'streamers' } },
   { id: 'amor', icon: 'corazon', set: { design: 'deco', paper: 'rosa', face: 'gloock', finish: 'foil', stamp: 'corazon', effect: 'petals' } },
   { id: 'viaje', icon: 'avion', set: { design: 'pase', paper: 'niebla', face: 'hanken', finish: 'mate', stamp: 'avion', effect: 'confetti' } },
   { id: 'gracias', icon: 'sol', set: { design: 'postal', paper: 'salvia', face: 'caveat', finish: 'mate', stamp: 'sol', effect: 'petals' } },
-  { id: 'porquesi', icon: 'estrella', set: { design: 'cartel', paper: 'noche', face: 'gloock', finish: 'holo', stamp: 'estrella', effect: 'stardust' } },
+  { id: 'porquesi', icon: 'estrella', set: { design: 'clasica', paper: 'sol', face: 'caveat', finish: 'mate', stamp: 'estrella', effect: 'confetti' } },
 ];
 
 const ACCENTS = ['#e5173f', '#d6401f', '#a85f00', '#23694a', '#1467d8', '#6b4de0', '#d6247e', '#1c2333'];
@@ -34,6 +35,9 @@ const COLORS = {
   seal: ['#d3a94f', '#f7f3ea', '#e5173f', '#2f5a45', '#1f7fd1', '#23273a', '#ff8fb8'],
   wax: ['#a3182d', '#c9952c', '#2f5a45', '#1d3f7a', '#6b4de0', '#23273a'],
   box: ['#e9dfcc', '#ffffff', '#b98d5f', '#f4c9c9', '#c4d6e4', '#23273a'],
+  lidc: ['#5a1626', '#c9952c', '#2f5a45', '#1d3f7a', '#23273a', '#ffffff'],
+  box1c: ['#5a1626', '#c9952c', '#2f5a45', '#1d3f7a', '#23273a', '#ffffff'],
+  box2c: ['#5a1626', '#c9952c', '#2f5a45', '#1d3f7a', '#23273a', '#ffffff'],
   env: ['#efe6d6', '#ffffff', '#c79c6c', '#f6d1cf', '#cfe0d2', '#232f5a'],
   tag: ['#f3ead9', '#ffffff', '#c79c6c', '#f6d1cf', '#cfe0d2', '#e5173f', '#23273a'],
   tagink: ['#1c1014', '#5a1626', '#14342b', '#1d2c5a', '#e5173f', '#fdf8ef'],
@@ -45,7 +49,7 @@ const COLORS = {
 
 /** Which side of the gift to show while something is being edited. */
 const VIEW_OF_COLOR = {
-  seal: 'sello', wax: 'sobre', box: 'caja', env: 'sobre', tag: 'etiqueta', tagink: 'etiqueta', cord: 'etiqueta',
+  seal: 'sello', wax: 'sobre', box: 'caja', lidc: 'tapa', box1c: 'caja', box2c: 'caja', env: 'sobre', tag: 'etiqueta', tagink: 'etiqueta', cord: 'etiqueta',
   bg: 'carta', ink: 'carta', acc: 'carta',
 };
 const VIEW_OF_SLOT = {
@@ -56,10 +60,12 @@ const VIEW_OF_FIELD = {
   title: 'carta', msg: 'carta', finish: 'carta', hand: 'carta', tz: 'carta', secret: 'reverso',
   pt: 'regalo', rw: 'regalo', rf: 'regalo', pf: 'regalo', locked: 'regalo', lock: 'regalo', nobrand: 'tapa', hastag: 'etiqueta',
 };
+/** Every section, in the order the gift is opened, and what it shows on arrival. */
 const HOME = {
-  'p-paper': 'regalo', 'p-ribbon': 'regalo', 'p-seal': 'sello', 'p-box': 'caja',
-  'c-msg': 'carta', 'c-design': 'carta', 'c-color': 'carta', 'c-sign': 'carta', 'c-back': 'reverso', 'c-magic': 'carta',
+  'p-paper': 'regalo', 'p-ribbon': 'regalo', 'p-seal': 'sello', 'p-box': 'tapa', 'p-env': 'sobre', tag: 'etiqueta',
+  'c-msg': 'carta', 'c-photo': 'carta', 'c-design': 'carta', 'c-color': 'carta', 'c-back': 'reverso', 'c-open': 'carta',
 };
+const SECTIONS = Object.keys(HOME);
 const FLIP = { caja: 'tapa', tapa: 'caja', carta: 'reverso', boton: 'reverso', reverso: 'carta', etiqueta: 'etiqueta2', etiqueta2: 'etiqueta' };
 const TEXT_FIELDS = ['to', 'from', 'title', 'msg', 'url', 'secret', 'pt'];
 const RADIOS = { finish: 'mate', hand: 'fina', tz: '1', rf: 'satin', pf: 'satin', rw: '1' };
@@ -70,7 +76,6 @@ export class Studio {
     this.app = app;
     this.ui = ui;
     this.tab = 'papel';
-    this.part = 'card';
     this.sub = { p: 'p-paper', c: 'c-msg' };
     this.pickers = [];
     this.share = new ShareDialog(app, ui);
@@ -85,7 +90,7 @@ export class Studio {
   }
 
   previewsLock() {
-    return this.ui.mode === 'studio' && this.where() === 'c-magic' && this.draft.lock > Date.now();
+    return this.ui.mode === 'studio' && this.where() === 'c-open' && this.draft.lock > Date.now();
   }
 
   /* ---- open and close ---- */
@@ -156,9 +161,9 @@ export class Studio {
       this.readForm();
       this.submit();
     });
-    $$('[data-part]').forEach((button) => button.addEventListener('click', () => this.showPart(button.dataset.part)));
+    $('#studio-next').addEventListener('click', () => this.openSection(this.nextSection()));
     $('#view-name').addEventListener('click', () => this.turn());
-    $$('[data-sub]').forEach((chip) => chip.addEventListener('click', () => this.showSub(chip.dataset.sub)));
+    $$('[data-sub]').forEach((chip) => chip.addEventListener('click', () => this.openSection(chip.dataset.sub)));
     $$('[data-tab]').forEach((tab, i, tabs) => {
       tab.addEventListener('click', () => this.showTab(tab.dataset.tab));
       tab.addEventListener('keydown', (event) => {
@@ -274,38 +279,44 @@ export class Studio {
   buildColors() {
     for (const root of $$('[data-cols]')) {
       for (const key of root.dataset.cols.split(' ')) {
-        const colors = COLORS[key];
-        const rail = el('div', { class: 'rail', 'data-col': key });
-        const dot = (value, fill, cls = '') => {
-          const button = el('button', { type: 'button', class: `dot soft ${cls}`, 'data-c': value }, el('i'));
-          button.firstChild.style.background = fill;
-          button.addEventListener('click', () => this.pickColor(key, value));
-          rail.append(button);
-        };
-        dot('', '', 'adapt');
-        if (key === 'bg') {
-          for (const paper of CARD_PAPERS.filter((p) => p.bg)) dot(`p:${paper.id}`, paper.bg);
-        }
-        colors.forEach((color) => dot(color, color));
-        const input = el('input', { type: 'color', value: colors[0] });
-        input.addEventListener('input', (event) => {
-          event.stopPropagation();
-          this.pickColor(key, input.value);
-        });
-        rail.append(el('label', { class: 'dot soft own' }, el('i'), input));
-        const legend = el('legend', { class: 'legend', 'data-t': `color.${key}` });
-        root.append(el('fieldset', { class: 'tight' }, legend, rail));
+        root.append(el('fieldset', { class: 'tight' }, el('legend', { class: 'legend' }), this.colorRail(key)));
       }
     }
+  }
+
+  colorRail(key) {
+    const rail = el('div', { class: 'rail', 'data-col': key });
+    const dot = (value, fill, cls = '') => {
+      const button = el('button', { type: 'button', class: `dot soft ${cls}`, 'data-c': value }, el('i'));
+      button.firstChild.style.background = fill;
+      button.addEventListener('click', () => this.pickColor(key, value));
+      rail.append(button);
+    };
+    dot('', '', 'adapt');
+    if (key === 'bg') {
+      for (const paper of CARD_PAPERS.filter((p) => p.bg)) dot(`p:${paper.id}`, paper.bg);
+    }
+    COLORS[key].forEach((color) => dot(color, color));
+    const input = el('input', { type: 'color', value: COLORS[key][0] });
+    input.addEventListener('input', (event) => {
+      event.stopPropagation();
+      this.pickColor(key, input.value);
+    });
+    rail.append(el('label', { class: 'dot soft own' }, el('i'), input));
+    return rail;
   }
 
   buildTexts() {
     for (const root of $$('[data-texts]')) {
       for (const slot of root.dataset.texts.split(' ')) {
-        const input = el('input', { id: `x-${slot}`, maxlength: TEXT_SLOTS[slot].max, enterkeyhint: 'done' });
+        const { max, block } = TEXT_SLOTS[slot];
+        const input = block
+          ? el('textarea', { id: `x-${slot}`, maxlength: max, rows: 2 })
+          : el('input', { id: `x-${slot}`, maxlength: max, enterkeyhint: 'done' });
         const undo = el('button', { type: 'button', class: 'undo' }, icon('again'));
-        const label = el('label', { for: `x-${slot}`, 'data-t': `slot.${slot}` });
-        const field = el('div', { class: 'field tx', 'data-slot': slot }, label, input, undo);
+        const label = el('label', { for: `x-${slot}` });
+        const field = el('div', { class: 'field tx', 'data-slot': slot }, label, el('div', { class: 'tx-box' }, input, undo));
+        if (block) field.append(el('div', { class: 'tx-style' }, this.sizeButtons(slot), this.colorRail(block)));
         input.addEventListener('input', (event) => {
           event.stopPropagation();
           this.setText(slot, input.value);
@@ -322,6 +333,21 @@ export class Studio {
         root.append(field);
       }
     }
+  }
+
+  /** Four letters that grow: the size of a phrase. */
+  sizeButtons(slot) {
+    const buttons = TEXT_SIZES.map((_, size) => {
+      const button = el('button', { type: 'button', 'data-size': size }, 'A');
+      button.addEventListener('click', () => {
+        this.draft.ts = { ...this.draft.ts, [slot]: size };
+        this.syncTexts();
+        this.changed();
+        this.look(VIEW_OF_SLOT[slot]);
+      });
+      return button;
+    });
+    return el('div', { class: 'sizes', role: 'group' }, ...buttons);
   }
 
   /* ---- language ---- */
@@ -341,7 +367,7 @@ export class Studio {
     }
     for (const rail of $$('[data-col]')) {
       const name = t(`color.${rail.dataset.col}`);
-      rail.parentElement.firstChild.textContent = name;
+      if (rail.previousElementSibling?.tagName === 'LEGEND') rail.previousElementSibling.textContent = name;
       for (const button of $$('button', rail)) {
         const value = button.dataset.c;
         const text = !value
@@ -358,11 +384,16 @@ export class Studio {
       const name = t(`slot.${field.dataset.slot}`);
       $('label', field).textContent = name;
       $('.undo', field).setAttribute('aria-label', t('studio.restore', { name }));
+      for (const button of $$('[data-size]', field)) {
+        const size = t(`studio.sizes.${button.dataset.size}`);
+        button.setAttribute('aria-label', `${name}: ${size}`);
+        button.title = size;
+      }
     }
     this.sync();
     if (this.ui.mode === 'studio') {
       this.app.rebuildPreview();
-      this.refreshPane();
+      this.arrive();
     }
   }
 
@@ -378,21 +409,21 @@ export class Studio {
     $$('[data-pane]').forEach((pane) => {
       pane.hidden = pane.dataset.pane !== id;
     });
+    // The tag and the card carry the same names: there is only one pair of fields, and it moves along.
+    const names = $(`[data-names=${id}]`);
+    if (names) names.append($('#names'));
     this.arrive();
   }
 
-  /** Which of the two cards is being written: the tag outside or the card inside. */
-  showPart(part) {
-    this.part = part;
-    $$('[data-part]').forEach((button) =>
-      button.setAttribute('aria-pressed', String(button.dataset.part === part)),
-    );
-    $$('[data-partpane]').forEach((pane) => {
-      pane.hidden = pane.dataset.partpane !== part;
-    });
-    // Both cards carry the same names: there is only one pair of fields, and it moves along.
-    $(`[data-names=${part}]`).append($('#names'));
-    this.arrive();
+  /** Goes straight to a section, whatever tab it is in. */
+  openSection(id) {
+    if (id === 'tag') return this.showTab('etiqueta');
+    this.showSub(id);
+    this.showTab(id.startsWith('p') ? 'papel' : 'tarjeta');
+  }
+
+  nextSection() {
+    return SECTIONS[SECTIONS.indexOf(this.where()) + 1];
   }
 
   showSub(id) {
@@ -404,35 +435,37 @@ export class Studio {
     $$(`[data-subpane^="${group}-"]`).forEach((pane) => {
       pane.hidden = pane.dataset.subpane !== id;
     });
-    this.arrive();
   }
 
   arrive() {
-    // Keep the chosen section in sight when the row of sections is wider than the panel.
-    for (const chip of $$('.subs [aria-pressed=true]')) {
-      const rail = chip.parentElement;
-      rail.scrollLeft = chip.offsetLeft - (rail.clientWidth - chip.offsetWidth) / 2;
-    }
+    const next = this.nextSection();
+    const button = $('#studio-next');
+    button.hidden = !next;
+    if (next) button.replaceChildren(t('studio.next', { name: this.sectionName(next) }), icon('next'));
     $('#studio .scroll').scrollTop = 0;
     this.refreshPane();
     this.look(this.homeView());
   }
 
+  sectionName(id) {
+    const label = $(id === 'tag' ? '[data-tab=etiqueta] span' : `[data-sub=${id}] span`);
+    return label.textContent;
+  }
+
   /** The section on screen. */
   where() {
     if (this.tab === 'papel') return this.sub.p;
-    return this.part === 'tag' ? 'tag' : this.sub.c;
+    return this.tab === 'etiqueta' ? 'tag' : this.sub.c;
   }
 
   homeView() {
     const where = this.where();
-    if (where === 'tag') return 'etiqueta';
-    return where === 'c-magic' && this.draft.lock ? 'regalo' : HOME[where];
+    return where === 'c-open' && this.draft.lock ? 'regalo' : HOME[where];
   }
 
   viewOfField(name) {
-    if (name === 'to') return this.part === 'tag' ? 'etiqueta' : 'carta';
-    if (name === 'from') return this.part === 'tag' ? 'etiqueta2' : 'carta';
+    if (name === 'to') return this.tab === 'etiqueta' ? 'etiqueta' : 'carta';
+    if (name === 'from') return this.tab === 'etiqueta' ? 'etiqueta2' : 'carta';
     return VIEW_OF_FIELD[name];
   }
 
@@ -483,18 +516,13 @@ export class Studio {
     focus(input);
   }
 
-  /** Opens the tab, card and section a control lives in. */
+  /** Opens the tab, section and fold a control lives in. */
   reveal(node) {
     const pane = node.closest('[data-subpane]');
-    const part = node.closest('[data-partpane]');
-    this.showTab(node.closest('[data-pane]').dataset.pane);
-    if (part && this.part !== part.dataset.partpane) this.showPart(part.dataset.partpane);
-    if (pane) this.showSub(pane.dataset.subpane);
-  }
-
-  openTag() {
-    this.showTab('tarjeta');
-    this.showPart('tag');
+    const fold = node.closest('details');
+    if (fold) fold.open = true;
+    if (node.closest('#names') && this.tab === 'etiqueta') return;
+    this.openSection(pane ? pane.dataset.subpane : 'c-msg');
   }
 
   /* ---- draft ---- */
@@ -614,7 +642,11 @@ export class Studio {
     for (const field of $$('.field.tx')) {
       const { slot } = field.dataset;
       const { on } = TEXT_SLOTS[slot];
-      const input = $('input', field);
+      const input = $(`#x-${slot}`);
+      const size = this.draft.ts?.[slot] ?? 1;
+      for (const button of $$('[data-size]', field)) {
+        button.setAttribute('aria-pressed', String(Number(button.dataset.size) === size));
+      }
       field.hidden = !!(on && !on(gift));
       if (document.activeElement !== input) input.value = textOf(gift, slot);
       $('.undo', field).hidden = !(this.draft.tx && Object.hasOwn(this.draft.tx, slot));

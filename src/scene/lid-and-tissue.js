@@ -33,7 +33,17 @@ const TISSUE_DEPTH = TISSUE_WIDTH;
 
 const RIM_Y = -BOX_HEIGHT / 2 + (BOX_HEIGHT - 0.05);
 
-export const TISSUE_Y = RIM_Y - 0.4;
+export const TISSUE_Y = RIM_Y - 0.3;
+
+/**
+ * How high the filling reaches above TISSUE_Y: heaped against the walls and low in the
+ * middle, where it makes a nest for the envelope.
+ */
+function heapAt(x, z) {
+  const side = smoothstep(clamp((Math.abs(x - 0.02) - 0.46) / 0.2, 0, 1)) * 0.17;
+  const end = smoothstep(clamp((Math.abs(z - 0.05) - 0.63) / 0.12, 0, 1)) * 0.11;
+  return 0.022 + Math.max(side, end);
+}
 
 export const Lid = class {
   constructor(e, t) {
@@ -322,33 +332,65 @@ export const Lid = class {
   }
 };
 
-function shredGeometry() {
-  const e = [];
-  const t = [];
-  for (let r = 0; r < 10; r++) {
-    const a = r / 9;
-    const n = (a - 0.5) * 0.17;
-    const s = Math.sin(a * Math.PI * 2.2) * 0.02;
-    const o = Math.cos(a * Math.PI * 1.6) * 0.015;
-    const l = a * 2.4;
-    e.push(
-      n,
-      s + (Math.cos(l) * 0.016) / 2,
-      o + (Math.sin(l) * 0.016) / 2,
-      n,
-      s - (Math.cos(l) * 0.016) / 2,
-      o - (Math.sin(l) * 0.016) / 2,
-    );
-    if (r < 9) {
-      const h = r * 2;
-      t.push(h, h + 1, h + 2, h + 1, h + 3, h + 2);
-    }
+/** A crinkled strip of shredded paper, about 0.26 long. */
+function shredGeometry(bends, curl) {
+  const position = [];
+  const index = [];
+  const n = 13;
+  for (let i = 0; i < n; i++) {
+    const a = i / (n - 1);
+    const x = (a - 0.5) * 0.26;
+    const y = Math.sin(a * Math.PI * bends) * 0.017;
+    const z = Math.sin(a * Math.PI * curl) * 0.034;
+    const twist = a * 2.2 - 0.6;
+    const [dy, dz] = [Math.sin(twist) * 0.009, Math.cos(twist) * 0.009];
+    position.push(x, y + dy, z + dz, x, y - dy, z - dz);
+    if (i < n - 1) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
   }
-  const i = new BufferGeometry();
-  i.setAttribute('position', new Float32BufferAttribute(e, 3));
-  i.setIndex(t);
-  i.computeVertexNormals();
-  return i;
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(position, 3));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/** Scatters strips so that every vertex stays inside the walls and below the heap. */
+function shredMesh(geometry, material, count, colors) {
+  const mesh = new InstancedMesh(geometry, material, count);
+  const wall = TISSUE_WIDTH / 2 - 0.006;
+  const vertices = geometry.attributes.position;
+  const matrix = new Matrix4();
+  const turn = new Quaternion();
+  const color = new Color();
+  const at = new Vector3();
+  const p = new Vector3();
+  const spread = (k) => (Math.random() - 0.5) * k;
+  for (let i = 0; i < count; i++) {
+    const size = 0.75 + Math.random() * 0.6;
+    turn.setFromEuler(new Euler(spread(1), Math.random() * Math.PI * 2, spread(0.9)));
+    at.set(spread(TISSUE_WIDTH), 0, spread(TISSUE_DEPTH));
+    // Push it off the walls first, then sink it until nothing sticks out of the heap.
+    const points = [];
+    let [minX, maxX, minZ, maxZ] = [0, 0, 0, 0];
+    for (let v = 0; v < vertices.count; v++) {
+      p.fromBufferAttribute(vertices, v).multiplyScalar(size).applyQuaternion(turn);
+      points.push(p.clone());
+      minX = Math.min(minX, p.x);
+      maxX = Math.max(maxX, p.x);
+      minZ = Math.min(minZ, p.z);
+      maxZ = Math.max(maxZ, p.z);
+    }
+    at.x = clamp(at.x, -wall - minX, wall - maxX);
+    at.z = clamp(at.z, -wall - minZ, wall - maxZ);
+    at.y = Math.min(...points.map((q) => heapAt(at.x + q.x, at.z + q.z) - q.y));
+    at.y += TISSUE_Y - Math.random() ** 2 * 0.09;
+    matrix.compose(at, turn, new Vector3(size, size, size));
+    mesh.setMatrixAt(i, matrix);
+    color.set(colors[i % colors.length]).multiplyScalar(0.86 + Math.random() * 0.14);
+    mesh.setColorAt(i, color);
+  }
+  mesh.receiveShadow = true;
+  return mesh;
 }
 
 export const BoxInside = class {
@@ -368,36 +410,16 @@ export const BoxInside = class {
     i.position.y = TISSUE_Y - 0.05;
     i.receiveShadow = true;
     this.group.add(i);
-    const r = e.quality.low ? 220 : 380;
-    const a = new InstancedMesh(
-      shredGeometry(),
-      new MeshStandardMaterial({
-        roughness: 0.8,
-        side: DoubleSide,
-      }),
-      r,
-    );
-    const n = new Matrix4();
-    const s = new Quaternion();
-    const o = new Color();
-    for (let h = 0; h < r; h++) {
-      const c = 0.8 + Math.random() * 0.5;
-      const d = 0.5 * 0.17 * c + 0.035;
-      const u = new Vector3(
-        (Math.random() - 0.5) * (TISSUE_WIDTH - 2 * d),
-        TISSUE_Y - 0.01 - Math.random() * 0.05,
-        (Math.random() - 0.5) * (TISSUE_DEPTH - 2 * d),
-      );
-      s.setFromEuler(
-        new Euler((Math.random() - 0.5) * 0.5, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.5),
-      );
-      n.compose(u, s, new Vector3(1, 1, 1).multiplyScalar(c));
-      a.setMatrixAt(h, n);
-      a.setColorAt(h, o.set(t.shreds[h % t.shreds.length]));
+    const material = new MeshStandardMaterial({ roughness: 0.8, side: DoubleSide });
+    const count = e.quality.low ? 450 : 900;
+    for (const [bends, curl] of [
+      [7, 1.4],
+      [9, 2.3],
+    ]) {
+      const shreds = shredMesh(shredGeometry(bends, curl), material, count, t.shreds);
+      shreds.castShadow = !e.quality.low;
+      this.group.add(shreds);
     }
-    a.receiveShadow = true;
-    a.castShadow = !e.quality.low;
-    this.group.add(a);
     const l = new CanvasTexture(paperBumpCanvas());
     l.wrapS = l.wrapT = RepeatWrapping;
     l.repeat.set(3, 3);
@@ -467,7 +489,9 @@ export const BoxInside = class {
         d += Math.cos(w) * p;
         u += Math.sin(w) * p;
         if (o < 0.3) {
-          u = Math.max(u, TISSUE_Y + 0.07 - h + (e.i ? 0.012 : 0));
+          // Lie on top of the filling, never through it.
+          const heap = Math.max(heapAt(TISSUE_WIDTH / 2 - d, 0), heapAt(0, TISSUE_DEPTH / 2));
+          u = Math.max(u, TISSUE_Y + heap + 0.045 - h + (e.i ? 0.012 : 0));
         }
       }
       for (let v = 0; v < r; v++) {

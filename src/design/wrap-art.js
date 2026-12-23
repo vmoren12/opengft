@@ -4,6 +4,8 @@ import {
   FONT_SCRIPT,
   FONT_SERIF,
   createCanvas,
+  fillBlock,
+  fitBlock,
   fitFont,
   paintEdgeWear,
   paintFold,
@@ -79,68 +81,60 @@ export function boardCanvas(e, t, i, r, a = {}) {
   s.fillStyle = a.color || e.box.color;
   s.fillRect(0, 0, o, l);
   paintGrain(s, o, l, h, 0.7);
-  if (a.wordmark) {
-    s.save();
-    s.textAlign = 'center';
-    s.textBaseline = 'middle';
-    const c = Math.round(o * 0.13);
-    s.font = `${c}px ${FONT_SERIF}`;
-    const d = l * 0.47;
-    if (e.box.foil) {
-      const u = s.createLinearGradient(o * 0.3, d - c, o * 0.7, d + c);
-      const p = e.box.foil;
-      u.addColorStop(0, p[0]);
-      u.addColorStop(0.5, p[1]);
-      u.addColorStop(1, p[2]);
-      s.fillStyle = u;
+  if (a.lid) {
+    const { mark, phraseColor } = a.lid;
+    const foil = e.box.foil;
+    let ink = e.box.ink;
+    if (foil) {
+      ink = s.createLinearGradient(o * 0.3, l * 0.34, o * 0.7, l * 0.6);
+      foil.forEach((stop, k) => ink.addColorStop(k / 2, stop));
     } else {
       s.fillStyle = 'rgba(255,255,255,0.35)';
-      if (a.mark) {
-        s.font = `${Math.round(o * Math.min(0.2, 0.86 / Math.max(1, a.mark.length)))}px ${FONT_SERIF}`;
-        s.fillText(a.mark, o / 2 + 1.5, d + 2);
-      } else {
-        s.fillText('opengft', o / 2 + 1.5, d + 2);
-      }
-      s.fillStyle = e.box.ink;
+      drawLidMark(s, o, l, mark, 1.5, 2);
     }
-    if (a.mark) {
-      s.font = `${Math.round(o * Math.min(0.2, 0.86 / Math.max(1, a.mark.length)))}px ${FONT_SERIF}`;
-      s.fillText(a.mark, o / 2, d);
-    } else {
-      s.fillText('opengft', o / 2, d);
-    }
-    s.font = `500 ${Math.round(o * 0.034)}px ${FONT_SANS}`;
-    s.fillStyle = e.box.foil
-      ? mixColors(e.box.foil[0], luminance(e.box.color) > 0.3 ? '#2a1505' : '#ffffff', 0.5)
-      : e.box.ink;
-    s.globalAlpha = 0.9;
-    if (a.phrase) {
-      s.fillText(a.phrase, o / 2, l * 0.78);
-    }
-    s.restore();
+    s.fillStyle = ink;
+    drawLidMark(s, o, l, mark);
+    s.fillStyle =
+      phraseColor || (foil ? mixColors(foil[0], luminance(e.box.color) > 0.3 ? '#2a1505' : '#ffffff', 0.5) : ink);
+    drawLidPhrase(s, o, l, a.lid);
   }
   paintEdgeWear(s, o, l, 0.5);
   return n;
 }
 
-export function embossCanvas(e, t, i, r, a) {
-  const n = createCanvas(e * i, t * i);
-  const s = n.getContext('2d');
-  const o = n.width;
-  const l = n.height;
-  s.fillStyle = '#fff';
-  s.fillRect(0, 0, o, l);
-  s.textAlign = 'center';
-  s.textBaseline = 'middle';
-  s.filter = 'blur(1.5px)';
-  s.fillStyle = '#333';
-  s.font = `${Math.round(o * (a ? Math.min(0.2, 0.86 / Math.max(1, a.length)) : 0.13))}px ${FONT_SERIF}`;
-  s.fillText(a || 'opengft', o / 2, l * 0.47);
-  s.font = `500 ${Math.round(o * 0.034)}px ${FONT_SANS}`;
-  if (r) {
-    s.fillText(r, o / 2, l * 0.78);
-  }
-  return n;
+/** The texts of the lid in black on white: relief and, with skipPhrase, where the foil goes. */
+export function embossCanvas(w, d, ppu, lid, skipPhrase = false) {
+  const canvas = createCanvas(w * ppu, d * ppu);
+  const g = canvas.getContext('2d');
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, canvas.width, canvas.height);
+  g.filter = 'blur(1.5px)';
+  g.fillStyle = '#333';
+  drawLidMark(g, canvas.width, canvas.height, lid.mark);
+  if (!skipPhrase) drawLidPhrase(g, canvas.width, canvas.height, lid);
+  return canvas;
+}
+
+function drawLidMark(g, w, h, mark, dx = 0, dy = 0) {
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.font = `${Math.round(w * (mark === 'opengft' ? 0.13 : Math.min(0.2, 0.86 / Math.max(1, mark.length))))}px ${FONT_SERIF}`;
+  g.fillText(mark, w / 2 + dx, h * 0.4 + dy);
+}
+
+/** Below the mark or, if there is none, in the middle of the lid. */
+function drawLidPhrase(g, w, h, { mark, phrase, scale }) {
+  if (!phrase) return;
+  const [from, to] = mark ? [0.55, 0.93] : [0.08, 0.92];
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const block = fitBlock(g, phrase, {
+    size: w * 0.062 * scale,
+    font: (px) => `500 ${px}px ${FONT_SANS}`,
+    width: w * 0.84,
+    height: h * (to - from),
+  });
+  fillBlock(g, block, w / 2, (h * (from + to) - block.height) / 2);
 }
 
 export function liningCanvas(e, t, i, r) {

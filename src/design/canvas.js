@@ -229,3 +229,20 @@ export function wrapLines(e, t, i) {
   }
   return a;
 }
+
+/** Wraps a text of one or more lines, shrinking it until it fits. Leaves the font set. */
+export function fitBlock(g, text, { size, font, width, height, leading = 1.25 }) {
+  for (let px = size; ; px *= 0.94) {
+    g.font = font(px);
+    const lines = String(text)
+      .split('\n')
+      .flatMap((line) => (line.trim() ? wrapLines(g, line, width) : ['']));
+    const fits = lines.length * px * leading <= height && lines.every((line) => g.measureText(line).width <= width);
+    if (fits || px < 12) return { lines, step: px * leading, height: lines.length * px * leading };
+  }
+}
+
+/** Draws those lines centred on x, with the block starting at top. */
+export function fillBlock(g, { lines, step }, x, top) {
+  lines.forEach((line, i) => g.fillText(line, x, top + (i + 0.5) * step));
+}

@@ -43,7 +43,7 @@ export default {
   broken: { title: 'This link is incomplete', text: 'It looks like it was cut off along the way. Ask the sender to copy and send it again.', ok: 'Got it' },
   about: {
     text: 'Wrap a message, a photo or a link, and give someone the moment of opening it.',
-    free: 'Free and open source. No accounts, no ads, no cookies: the gift travels inside the link.',
+    free: 'Free and open source.',
     donate: 'Make a donation', source: 'Source code', by: 'Created by', license: 'MIT License', version: 'Version {version}',
   },
   donate: {
@@ -52,8 +52,8 @@ export default {
   },
   studio: {
     title: 'Your gift', close: 'Close the studio', parts: 'Parts of the gift',
-    tabs: { papel: 'Wrapping', tarjeta: 'Card' },
-    subs: { paper: 'Paper', ribbon: 'Ribbon', seal: 'Sticker and mark', box: 'Box and envelope', message: 'Message', design: 'Design', colors: 'Colours', sign: 'Photo and signature', back: 'Back', magic: 'Magic' },
+    tabs: { papel: 'Wrap', etiqueta: 'Tag', tarjeta: 'Card' },
+    subs: { paper: 'Paper', ribbon: 'Ribbon', seal: 'Sticker', box: 'Box', envelope: 'Envelope', message: 'Message', photo: 'Photo', design: 'Design', colors: 'Colours', back: 'Back', opening: 'Opening' },
     occasion: 'Occasion', to: 'To', from: 'From', gift: 'What you’re giving', message: 'Message', link: 'Link to the gift',
     toPh: 'Julia', fromPh: 'Martha', giftPh: 'We’re off to Lisbon', messagePh: 'Write it the way you’d say it in person',
     messageHint: 'Printed on the card.', linkHint: 'Tickets, a booking, a gift card or any page.',
@@ -66,8 +66,8 @@ export default {
     signHint: 'Without a signature, your handwritten name appears.', clear: 'Clear', signFull: 'The signature is complete',
     photo: 'Photo', addPhoto: 'Add a photo', changePhoto: 'Change photo', remove: 'Remove', chosenPhoto: 'Chosen photo',
     photoError: 'The image couldn’t be read. Try a JPG or PNG.',
-    whichCard: 'Which card you are editing', tagPart: 'Outside', tagPartHint: 'Hangs from the ribbon', cardPart: 'Inside', cardPartHint: 'In the envelope',
-    hasTag: 'Hang a tag from the ribbon', namesHint: 'The names appear on both cards and on the envelope.', turn: 'Turn it over',
+    moreColors: 'Fine-tune the paper colours', moreTexts: 'Change the small texts', next: 'Next: {name}', sizes: ['Small', 'Normal', 'Large', 'Extra large'],
+    hasTag: 'Hang a tag from the ribbon', namesHint: 'The names appear on the tag, the card and the envelope.', turn: 'Turn it over',
     startFrom: 'Starting point', ribbonWidth: 'Ribbon width', thin: 'Thin', mid: 'Medium', wide: 'Wide',
     ribbonFinish: 'Ribbon finish', paperFinish: 'Paper finish', matte: 'Matte', satin: 'Satin', glossy: 'Glossy',
     noBrand: 'Without the opengft mark', noBrandHint: 'Write your own word and it will appear on the lid, the card and the tag.',
@@ -78,8 +78,9 @@ export default {
     needTo: 'Who is it for?', needFrom: 'Your name is missing',
     restore: 'Restore: {name}', auto: 'auto', match: '{name}: matching', other: '{name}: choose another colour', otherShort: 'Another colour',
   },
-  view: { regalo: 'The gift', sello: 'Sticker', caja: 'Box', tapa: 'Lid', sobre: 'Envelope', etiqueta: 'Outside card · front', etiqueta2: 'Outside card · back', carta: 'Inside card · front', reverso: 'Inside card · back' },
+  view: { regalo: 'Tap whatever you want to change', sello: 'Sticker', caja: 'Box', tapa: 'Lid', sobre: 'Envelope', etiqueta: 'Tag outside · front', etiqueta2: 'Tag outside · back', carta: 'Card inside · front', reverso: 'Card inside · back' },
   color: {
+    lidc: 'Colour of the lid phrase', box1c: 'Colour of the large phrase', box2c: 'Colour of the small phrase',
     seal: 'Sticker colour', wax: 'Wax on the envelope', tag: 'Tag paper', tagink: 'Tag ink', cord: 'Cord',
     cta: 'Accent: buttons and paper', paper: 'Wrapping paper only', motif: 'Pattern drawing', ribbon: 'Ribbon', box: 'Box', env: 'Envelope',
     bg: 'Card paper', ink: 'Text ink', acc: 'Details: names, frame and foil',
@@ -88,7 +89,7 @@ export default {
     head: 'Heading', mark: 'Postmark', pase1: 'Top label', pase2: 'Signature label', pase3: 'Below the code',
     bhead: 'Title on the back', foil: 'Text on the foil', btext: 'Footer on the back', cta: 'Final button',
     tag1: 'Before the name, front', tag3: 'Before the name, back', ring: 'Around the sticker',
-    box1: 'Front of the box', box2: 'Below it', lid: 'Phrase on the lid', brand: 'Your word', seal: 'Letter on the sticker and wax',
+    box1: 'Large phrase on the front', box2: 'Small phrase on the front', lid: 'Phrase on the lid', brand: 'Your word', seal: 'Letter on the sticker and wax',
   },
   style: {
     atelier: ['Atelier', 'Cherry red and champagne satin'], nordic: ['Nordic forest', 'Fir, linen and kraft'],
@@ -97,7 +98,7 @@ export default {
   design: { clasica: 'Classic', postal: 'Postcard', deco: 'Gala', cartel: 'Poster', pase: 'Pass' },
   font: { gloock: 'Editorial', hanken: 'Modern', caveat: 'Handwritten', bagel: 'Party' },
   finish: { mate: 'Matte', foil: 'Gold', holo: 'Holographic' },
-  stamp: { none: 'None', corazon: 'Heart', avion: 'Plane', estrella: 'Star', tarta: 'Cake', abeto: 'Fir tree', nota: 'Note', sol: 'Sun' },
+  stamp: { none: 'None', regalo: 'Gift', corazon: 'Heart', avion: 'Plane', estrella: 'Star', tarta: 'Cake', abeto: 'Fir tree', nota: 'Note', sol: 'Sun' },
   cardPaper: { auto: 'Matching', marfil: 'Ivory', niebla: 'Mist', salvia: 'Sage', rosa: 'Pink', sol: 'Sun', noche: 'Night' },
   pattern: {
     auto: 'Its own', ramas: 'Sprigs', bosque: 'Forest', cielo: 'Constellation', ondas: 'Waves', lunares: 'Dots', rayas: 'Stripes', cuadros: 'Checks',
@@ -108,6 +109,7 @@ export default {
     stardust: ['Stardust', 'A glittering swirl'], streamers: ['Streamers', 'Two party cannons'],
   },
   occasion: {
+    generico: ['Any occasion', 'A gift for you', 'I chose it with you in mind. Open it slowly.'],
     navidad: ['Christmas', 'Merry Christmas', 'The best gift is having you close. Open the rest slowly.'],
     cumple: ['Birthday', 'Happy birthday!', 'May this year bring you as much joy as you give to others.'],
     amor: ['Love', 'I choose you every day', 'And today I’m putting it in writing.'],

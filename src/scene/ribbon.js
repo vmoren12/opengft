@@ -591,9 +591,48 @@ export const RibbonBow = class {
     this.tag.geoB.computeVertexNormals();
     this.tag.geoB.computeBoundingSphere();
   }
+  /** Untied, but still resting on the box: each band stays there until it is moved a little. */
+  drape() {
+    const { matrixWorld } = this.exp.gift;
+    const inverse = matrixWorld.clone().invert();
+    const point = new Vector3();
+    this.free.forEach((band, i) => {
+      const { rope, knotIndex } = band;
+      const [from, to] = i ? [0, knotIndex] : [knotIndex, rope.n - 1];
+      band.hold = new Map();
+      const next = new Vector3();
+      for (let v = from; v <= to; v++) {
+        point.fromArray(rope.pos, v * 3);
+        // What rests on the box lies flat: take the slack out of it.
+        if (v < to) rope.rest[v] = point.distanceTo(next.fromArray(rope.pos, v * 3 + 3)) * 1.01;
+        point.applyMatrix4(inverse);
+        const onTop = point.y > BOX.PE[1] - 0.02 && Math.max(Math.abs(point.x), Math.abs(point.z)) < BOX.PE[0] - 0.05;
+        if (onTop && (v - from) % 2 === 0) band.hold.set(v, point.clone());
+      }
+    });
+  }
+  holdBands() {
+    const point = new Vector3();
+    for (const { rope, hold } of this.free || []) {
+      if (!hold) continue;
+      for (const [v, local] of hold) {
+        if (this.grab && this.grab.rope === rope && this.grab.index === v) continue;
+        const { x, y, z } = point.copy(local).applyMatrix4(this.exp.gift.matrixWorld);
+        rope.pins.set(v, { x, y, z, k: 0.22 });
+      }
+    }
+  }
+  letGo(band) {
+    for (const v of band.hold.keys()) {
+      if (!this.grab || this.grab.index !== v) band.rope.pins.delete(v);
+    }
+    band.hold = null;
+    this.exp.app.sound.ribbonFlick(0.4);
+  }
   preStep(e) {
     const t = this.exp;
     this.refreshColliders();
+    this.holdBands();
     if (this.state === 'tied' && this.grab && this.grab.type === 'tail') {
       const i = this.grab;
       const r = this.tails[i.tail].rope;
@@ -860,6 +899,7 @@ export const RibbonBow = class {
       };
     };
     this.free = [r(this.tails[0], this.bandX, true), r(this.tails[1], this.bandZ, false)];
+    this.drape();
     if (!this.tagged) {
       e.event('knotReleased');
       return;
@@ -989,6 +1029,10 @@ export const RibbonBow = class {
     }
     t.moved += t.target.distanceTo(e);
     t.target.copy(e);
+    const band = t.type === 'free' && this.free[t.free];
+    if (band && band.hold && t.moved > 0.25) {
+      this.letGo(band);
+    }
     const i = t.rope.pins.get(t.index);
     i.x = e.x;
     i.y = e.y;
@@ -1013,9 +1057,7 @@ export const RibbonBow = class {
         this.free[e.free].pulls = (this.free[e.free].pulls || 0) + 1;
       }
       if (e.type === 'tag' && e.moved < 0.05 && performance.now() - e.t0 < 350) {
-        if (this.exp.preview) {
-          this.exp.app.ui.openTag();
-        } else {
+        if (!this.exp.preview) {
           this.flipTag();
         }
       }
