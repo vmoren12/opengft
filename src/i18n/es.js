@@ -60,7 +60,7 @@ export default {
     linkError: 'Este enlace no es válido. Debe empezar por https:// o http://',
     titleFont: 'Letra del título', titleSize: 'Tamaño del título', small: 'Pequeño', medium: 'Medio', large: 'Grande',
     nameFont: 'Letra de los nombres', pen: 'Pluma', marker: 'Rotulador', likeTitle: 'Como el título',
-    finish: 'Acabado', stamp: 'Sello',
+    finish: 'Acabado', stamp: 'Sello', prevField: 'Campo anterior', nextField: 'Campo siguiente', done: 'Listo', backStamp: 'Icono del dorso', backStampAuto: 'A juego con la tarjeta',
     secret: 'Secreto para rascar', secretPh: 'Y volvemos en primavera', secretHint: 'Queda impreso en el reverso, bajo tinta metálica.',
     signature: 'Firma con el dedo', signHere: 'Dibuja aquí tu firma o un garabato', signArea: 'Zona para firmar',
     signHint: 'Sin firma, aparece tu nombre manuscrito.', clear: 'Borrar', signFull: 'La firma ya está completa',
@@ -125,7 +125,7 @@ export default {
     privacy: 'El mensaje viaja dentro del enlace, sin cifrar: quien lo tenga puede leerlo. No incluyas contraseñas ni datos sensibles.',
     long: 'Con la foto, el enlace es muy largo y alguna app podría cortarlo. Comprueba que se abre bien antes de enviarlo.',
     local: 'Este enlace solo funciona en este ordenador. Para compartirlo de verdad, crea el regalo desde la web publicada.',
-    message: '🎁 {to}, tienes un regalo mío por abrir. Hazlo con calma:', nativeTitle: 'Un regalo para {to}',
+    message: '{to}, tienes un regalo mío por abrir. Hazlo con calma:', nativeTitle: 'Un regalo para {to}',
   },
   gift: {
     to: 'ti', from: 'alguien', title: 'Un regalo para ti', head: 'Para {to}', mark: 'De {from}', pase1: 'Pase para', pase2: 'Te lo regala', pase3: 'Admite un abrazo',

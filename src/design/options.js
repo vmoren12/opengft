@@ -113,6 +113,9 @@ export const STAMPS = {
   sol: 'M16 10a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM16 2v4M16 26v4M2 16h4M26 16h4M6 6l3 3M23 23l3 3M26 6l-3 3M9 23l-3 3',
 };
 
+/** The icon on the back: its own or, on auto, the one of the front. */
+export const backStampOf = (gift) => (!gift.bstamp || gift.bstamp === 'auto' ? gift.stamp : gift.bstamp);
+
 export const RIBBON_COLORS = [
   {
     id: 'auto',

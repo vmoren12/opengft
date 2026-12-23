@@ -55,6 +55,8 @@ body[data-mode="studio"] #bottom, body[data-phase="done"] #hint { display: none;
 
 #flip-tip { position: fixed; z-index: 7; left: 50%; top: calc(var(--st) + 86px); transform: translateX(-50%); opacity: 0; transition: opacity .5s; pointer-events: none; background: var(--s); border-radius: 999px; padding: 11px 18px; font-size: 14px; font-weight: 500; white-space: nowrap; box-shadow: var(--float); }
 #flip-tip.on { opacity: 1; }
+/* With a link button the card is higher up: the tip goes in the gap below it. */
+#flip-tip:has(+ #final:not([hidden]) #final-cta:not([hidden])) { top: auto; bottom: calc(var(--sb) + 202px); }
 
 #lock { position: fixed; z-index: 6; left: 0; right: 0; bottom: calc(var(--sb) + 28px); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; pointer-events: none; }
 #lock > * { pointer-events: auto; }
@@ -76,5 +78,5 @@ body.no-webgl :is(#scene, .chrome, #bottom, #greet) { display: none; }
   #final { left: auto; top: 0; width: 46%; justify-content: center; }
   .dock > div > span { display: none; }
   #greet { right: 50%; top: calc(var(--st) + 70px); }
-  #flip-tip { bottom: 20px; }
+  #flip-tip, #flip-tip:has(+ #final:not([hidden]) #final-cta:not([hidden])) { top: auto; bottom: 20px; }
 }

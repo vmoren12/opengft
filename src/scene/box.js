@@ -12,8 +12,7 @@ import {
   SRGBColorSpace,
   Vector3,
 } from 'three';
-import { FONT_SANS, FONT_SCRIPT, createCanvas, fillBlock, fitBlock, paperBumpCanvas } from '../design/canvas.js';
-import { luminance, mixColors } from '../design/colors.js';
+import { FONT_SERIF, createCanvas, engrave, fillBlock, fitBlock, paperBumpCanvas } from '../design/canvas.js';
 import { paperFinish } from '../design/finishes.js';
 import { brandOf, sizeOf, textOf } from '../design/texts.js';
 import { boardCanvas, embossCanvas, liningCanvas, wrapFaceCanvas } from '../design/wrap-art.js';
@@ -244,34 +243,43 @@ export function buildBox(e, t, i) {
   L.position.set(0, -a / 2 + o + 0.001, 0);
   L.rotation.x = -Math.PI / 2;
   g.add(L);
+  // The front phrases are pressed into the board, like those of the lid.
   const D = createCanvas(1500, 680);
+  let foilMap = null;
+  const write = (part) => (g) => {
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = part.font;
+    fillBlock(g, part.block, 750, part.top);
+  };
   {
     const ie = D.getContext('2d');
-    const ink = e.box.foil
-      ? mixColors(e.box.foil[0], luminance(e.box.color) > 0.3 ? '#2a1505' : '#ffffff', 0.5)
-      : e.box.ink;
     const { col } = t;
     const [big, small] = [
-      ['box1', 150, FONT_SCRIPT, '', 400],
-      ['box2', 54, FONT_SANS, '500', 230],
-    ].map(([slot, px, family, weight, height]) => {
-      const text = textOf(t, slot);
-      const font = (size) => `${weight} ${size}px ${family}`;
-      const block = fitBlock(ie, text, { size: px * sizeOf(t, slot), font, width: 1400, height });
-      return { block: text ? block : { lines: [], height: 0 }, font: ie.font, color: col[`${slot}c`] };
+      ['box1', 138, 400],
+      ['box2', 66, 230],
+    ].map(([slot, px, height]) => {
+      const font = (size) => `400 ${size}px ${FONT_SERIF}`;
+      const block = fitBlock(ie, textOf(t, slot), { size: px * sizeOf(t, slot), font, width: 1400, height });
+      if (!textOf(t, slot)) Object.assign(block, { lines: [], height: 0 });
+      return { block, font: ie.font, color: col[`${slot}c`] };
     });
-    ie.textAlign = 'center';
-    ie.textBaseline = 'middle';
     const gap = big.block.height && small.block.height ? 14 : 0;
     const top = (D.height - big.block.height - gap - small.block.height) / 2;
-    ie.font = big.font;
-    ie.fillStyle = big.color || ink;
-    ie.globalAlpha = big.color ? 1 : 0.9;
-    fillBlock(ie, big.block, 750, top);
-    ie.font = small.font;
-    ie.fillStyle = small.color || ink;
-    ie.globalAlpha = small.color ? 1 : 0.75;
-    fillBlock(ie, small.block, 750, top + big.block.height + gap);
+    small.top = top + big.block.height + gap;
+    big.top = top;
+    let ink = e.box.ink;
+    if (e.box.foil) {
+      ink = ie.createLinearGradient(200, 0, 1300, D.height);
+      e.box.foil.forEach((stop, i) => ink.addColorStop(i / 2, stop));
+      foilMap = createCanvas(D.width, D.height);
+      const g = foilMap.getContext('2d');
+      g.fillRect(0, 0, D.width, D.height);
+      g.fillStyle = '#fff';
+      for (const part of [big, small]) if (!part.color) write(part)(g);
+    }
+    engrave(ie, write(big), big.color || ink, 4);
+    engrave(ie, write(small), small.color || ink, 2.4);
   }
   const k = new CanvasTexture(D);
   k.colorSpace = SRGBColorSpace;
@@ -282,7 +290,9 @@ export function buildBox(e, t, i) {
     new MeshStandardMaterial({
       map: k,
       transparent: true,
-      roughness: 0.8,
+      roughness: foilMap ? 0.42 : 0.8,
+      metalness: foilMap ? 1 : 0,
+      metalnessMap: foilMap && new CanvasTexture(foilMap),
       depthWrite: false,
     }),
   );
@@ -314,12 +324,7 @@ export function buildBox(e, t, i) {
   const Y = new CanvasTexture(me);
   let ee = null;
   if (e.box.foil) {
-    const ie = createCanvas(me.width, me.height);
-    const _e = ie.getContext('2d');
-    _e.filter = 'invert(1) contrast(3)';
-    // A phrase with its own colour is ink, not foil.
-    _e.drawImage(lid.phraseColor ? embossCanvas(1.8, 1.8, 400, lid, true) : me, 0, 0);
-    ee = new CanvasTexture(ie);
+    ee = new CanvasTexture(embossCanvas(1.8, 1.8, 400, lid, true));
   }
   const ue = new MeshStandardMaterial({
     map: le,

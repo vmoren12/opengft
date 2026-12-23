@@ -66,6 +66,7 @@ export function cleanGift(raw) {
     face: validId(TITLE_FONTS, raw.face, 'gloock'),
     finish: validId(CARD_FINISHES, raw.finish, 'mate'),
     stamp: Object.hasOwn(STAMPS, raw.stamp) ? raw.stamp : 'none',
+    bstamp: raw.bstamp === 'auto' || !Object.hasOwn(STAMPS, raw.bstamp) ? 'auto' : raw.bstamp,
     ribbon: validId(RIBBON_COLORS, raw.ribbon, 'auto'),
     secret: cleanText(raw.secret, LIMITS.secret),
     sig: (Array.isArray(raw.sig) ? raw.sig : []).slice(0, 40),
@@ -119,7 +120,7 @@ const FIELDS = [
   ['lg', 'lang'], ['t', 'to'], ['f', 'from'], ['ti', 'title'], ['m', 'msg', ''], ['u', 'url', ''],
   ['s', 'style', 'atelier'], ['w', 'rw', 1], ['e', 'effect', 'confetti'], ['nb', 'nobrand', false], ['nt', 'notag', false],
   ['d', 'design', 'clasica'], ['p', 'paper', 'auto'], ['fc', 'face', 'gloock'], ['fi', 'finish', 'mate'],
-  ['st', 'stamp', 'none'], ['r', 'ribbon', 'auto'], ['x', 'secret', ''], ['tz', 'tz', 1],
+  ['st', 'stamp', 'none'], ['bs', 'bstamp', 'auto'], ['r', 'ribbon', 'auto'], ['x', 'secret', ''], ['tz', 'tz', 1],
   ['rf', 'rf', 'satin'], ['pf', 'pf', 'satin'], ['h', 'hand', 'fina'], ['pn', 'pattern', 'auto'],
 ];
 

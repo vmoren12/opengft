@@ -13,6 +13,7 @@ import { styleSwatchCanvas } from '../design/wrap-art.js';
 import { inEveryLang, lang, t } from '../i18n/index.js';
 import { EFFECT_IDS } from '../scene/effects.js';
 import { $, $$, el, icon, pathIcon } from './dom.js';
+import { Keyboard } from './keyboard.js';
 import { ShareDialog } from './share.js';
 
 const OCCASIONS = [
@@ -146,6 +147,7 @@ export class Studio {
     this.buildColors();
     this.buildTexts();
     this.setupPad();
+    this.keyboard = new Keyboard(this.app, this);
 
     node.addEventListener('input', (event) => {
       const { name } = event.target;
@@ -245,6 +247,14 @@ export class Studio {
       render: (id) => el('button', { class: 'icon-pick soft' }, pathIcon(STAMPS[id])),
       view: 'carta',
     });
+    this.picker('#bstamps', {
+      ids: ['auto', ...Object.keys(STAMPS)],
+      field: 'bstamp',
+      label: (id) => (id === 'auto' ? t('studio.backStampAuto') : t(`stamp.${id}`)),
+      render: (id) =>
+        el('button', { class: `icon-pick soft ${id === 'auto' ? 'auto' : ''}` }, id === 'auto' ? icon('match') : pathIcon(STAMPS[id])),
+      view: 'reverso',
+    });
     this.picker('#swatches', {
       ids: STYLE_IDS,
       field: 'style',
@@ -311,7 +321,7 @@ export class Studio {
       for (const slot of root.dataset.texts.split(' ')) {
         const { max, block } = TEXT_SLOTS[slot];
         const input = block
-          ? el('textarea', { id: `x-${slot}`, maxlength: max, rows: 2 })
+          ? el('textarea', { id: `x-${slot}`, maxlength: max, rows: 2, enterkeyhint: 'enter' })
           : el('input', { id: `x-${slot}`, maxlength: max, enterkeyhint: 'done' });
         const undo = el('button', { type: 'button', class: 'undo' }, icon('again'));
         const label = el('label', { for: `x-${slot}` });
@@ -322,7 +332,6 @@ export class Studio {
           this.setText(slot, input.value);
         });
         input.addEventListener('focus', () => {
-          setTimeout(() => field.scrollIntoView({ block: 'center' }), 60);
           this.look(VIEW_OF_SLOT[slot] || 'carta');
         });
         undo.addEventListener('click', () => {
@@ -507,10 +516,11 @@ export class Studio {
   editText(slot) {
     const focus = (input) => {
       input.focus({ preventScroll: true });
-      input.scrollIntoView({ block: 'center' });
+      this.keyboard.show(input);
       input.select();
     };
     if (slot === 'sig') return this.reveal($('#pad'));
+    if (slot === 'bstamp') return this.reveal($('#bstamps'));
     const input = $({ title: '#f-title', msg: '#f-msg', sign: '#f-from' }[slot] || `#x-${slot}`);
     this.reveal(input);
     focus(input);
@@ -592,7 +602,8 @@ export class Studio {
       const current = form[name].value.trim();
       if (!current || suggested(index).includes(current)) form[name].value = t(`occasion.${id}.${index}`);
     }
-    Object.assign(draft, set, { occasion: id });
+    // The icon on the back follows the theme until another one is picked.
+    Object.assign(draft, { bstamp: id === 'generico' ? 'regalo' : 'auto' }, set, { occasion: id });
     draft.col = { ...draft.col };
     for (const own of ['bg', 'ink', 'acc']) delete draft.col[own];
     for (const input of $$('input[name=finish]')) input.checked = input.value === set.finish;

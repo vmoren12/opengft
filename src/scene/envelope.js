@@ -500,9 +500,14 @@ export const Envelope = class {
   cardPose() {
     const e = this.exp.app.camera;
     const t = e.aspect < 0.9;
-    // Centred on the screen, and small enough to leave the buttons below it free.
-    const free = 1 - (2 * this.exp.app.ui.finalHeight(this.exp.data)) / this.exp.app.height;
-    const i = this.exp.app.compactLandscape ? 0.8 : clamp(free, 0.4, t ? 0.56 : 0.64);
+    const { height, ui, compactLandscape } = this.exp.app;
+    const below = ui.finalHeight(this.exp.data);
+    // Centred on the screen or, with a link button, in the room above it, with air in between.
+    const raised = !!this.exp.data.url && !compactLandscape;
+    const [top, gap] = [60, clamp(height * 0.055, 26, 56)];
+    const free = raised ? (height - below - gap - top) / height : 1 - (2 * below) / height;
+    const up = raised ? 0.5 - (top / height + free / 2) : 0;
+    const i = compactLandscape ? 0.8 : clamp(free, 0.4, t ? 0.56 : 0.64);
     const r = MathUtils.degToRad(e.fov);
     const a = Math.tan(r / 2);
     const n = a * e.aspect;
@@ -511,7 +516,8 @@ export const Envelope = class {
     const h = e.position
       .clone()
       .addScaledVector(o, s);
-    if (this.exp.app.compactLandscape) {
+    h.addScaledVector(new Vector3(0, 1, 0).applyQuaternion(e.quaternion), up * 2 * a * s);
+    if (compactLandscape) {
       const c = new Vector3(1, 0, 0).applyQuaternion(e.quaternion);
       h.addScaledVector(c, -0.2 * s * n * 2);
     }

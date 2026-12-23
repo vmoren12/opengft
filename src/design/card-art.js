@@ -11,7 +11,7 @@ import {
   wrapLines,
 } from './canvas.js';
 import { luminance, mixColors, readableInk } from './colors.js';
-import { CARD_PAPERS, STAMPS, TITLE_FONTS, findById } from './options.js';
+import { CARD_PAPERS, STAMPS, TITLE_FONTS, findById, backStampOf } from './options.js';
 import { brandOf, textOf } from './texts.js';
 
 export function drawSignature(e, t, i, r, a, n) {
@@ -868,16 +868,28 @@ export function cardBackCanvas(e, t) {
       h: 120,
     });
   }
-  if (!m && !S && t.stamp !== 'none' && STAMPS[t.stamp]) {
-    const U = 7;
+  const stamp = STAMPS[backStampOf(t)];
+  if (stamp) {
+    // On its own, large and centred; under the hidden secret, in the room that is left.
+    const from = m ? m.b[1] + m.b[3] + (n === 'cartel' ? 18 : 0) : 0;
+    const to = n === 'pase' ? 890 : M ? 1072 : n === 'cartel' ? 1150 : 1090;
+    const U = m ? Math.min(130, to - from - 28) / 32 : 7;
+    const y = m ? (from + to) / 2 : S ? T + 220 : 630;
     r.save();
-    r.translate(450 - 16 * U, 630 - 16 * U);
+    r.translate(450 - 16 * U, y - 16 * U);
     r.scale(U, U);
     r.strokeStyle = o;
-    r.lineWidth = 1.2;
+    r.lineWidth = m ? 1.7 : 1.2;
     r.lineCap = r.lineJoin = 'round';
-    r.stroke(new Path2D(STAMPS[t.stamp]));
+    r.stroke(new Path2D(stamp));
     r.restore();
+    t.bhits.push({
+      k: 'bstamp',
+      x: 450 - 20 * U,
+      y: y - 20 * U,
+      w: 40 * U,
+      h: 40 * U,
+    });
   }
   if (M) {
     const U = n === 'pase' ? 1040 : 1110;

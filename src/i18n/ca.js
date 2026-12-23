@@ -60,7 +60,7 @@ export default {
     linkError: 'Aquest enllaç no és vàlid. Ha de començar per https:// o http://',
     titleFont: 'Lletra del títol', titleSize: 'Mida del títol', small: 'Petita', medium: 'Mitjana', large: 'Gran',
     nameFont: 'Lletra dels noms', pen: 'Ploma', marker: 'Retolador', likeTitle: 'Com el títol',
-    finish: 'Acabat', stamp: 'Segell',
+    finish: 'Acabat', stamp: 'Segell', prevField: 'Camp anterior', nextField: 'Camp següent', done: 'Fet', backStamp: 'Icona del dors', backStampAuto: 'A joc amb la targeta',
     secret: 'Secret per rascar', secretPh: 'I hi tornem a la primavera', secretHint: 'Queda imprès al dors, sota tinta metàl·lica.',
     signature: 'Firma amb el dit', signHere: 'Dibuixa aquí la teva firma o un gargot', signArea: 'Zona per firmar',
     signHint: 'Sense firma, surt el teu nom manuscrit.', clear: 'Esborra', signFull: 'La firma ja està completa',
@@ -125,7 +125,7 @@ export default {
     privacy: 'El missatge viatja dins de l’enllaç, sense xifrar: qui el tingui el pot llegir. No hi posis contrasenyes ni dades sensibles.',
     long: 'Amb la foto, l’enllaç és molt llarg i alguna app el podria tallar. Comprova que s’obre bé abans d’enviar-lo.',
     local: 'Aquest enllaç només funciona en aquest ordinador. Per compartir-lo de debò, crea el regal des de la web publicada.',
-    message: '🎁 {to}, tens un regal meu per obrir. Fes-ho amb calma:', nativeTitle: 'Un regal per a {to}',
+    message: '{to}, tens un regal meu per obrir. Fes-ho amb calma:', nativeTitle: 'Un regal per a {to}',
   },
   gift: {
     to: 'tu', from: 'algú', title: 'Un regal per a tu', head: 'Per a {to}', mark: 'De {from}', pase1: 'Passi per a', pase2: 'T’ho regala', pase3: 'Val per una abraçada',

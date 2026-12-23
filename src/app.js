@@ -64,6 +64,8 @@ export class App {
     this.camMode = 'wrapped';
     this.cam = { elev: 0.34, dist: 8, ty: -0.12, zoom: 1, offY: 0, offX: 0 };
     this.parallax = { x: 0, y: 0, tx: 0, ty: 0 };
+    this.typing = null; // free room above the panel while a text is being written (see ui/keyboard.js)
+    this.shrink = 1;
     this.pointers = new Map();
     this.raycaster = new Raycaster();
     this.recipient = !!(shared && shared.gift);
@@ -326,6 +328,12 @@ export class App {
     return Math.max(2.55 / fillX / 2 / (tanV * aspect), tall / fillY / 2 / tanV);
   }
 
+  /** While the keyboard is open the gift has less room above the panel. */
+  typingScale() {
+    const usual = this.camera.aspect < 0.85 ? 0.37 : 0.8;
+    return this.typing ? clamp(this.typing.height / (this.height * usual), 0.3, 1) : 1;
+  }
+
   updateCamera(dt) {
     const { cam, camera, parallax: p } = this;
     const narrow = camera.aspect < 0.85;
@@ -333,10 +341,12 @@ export class App {
     const speed = prefersReducedMotion() ? 20 : 2.2;
     cam.elev = damp(cam.elev, goal.elev, speed, dt);
     cam.ty = damp(cam.ty, (narrow && goal.narrowTy) || goal.ty, speed, dt);
-    cam.dist = damp(cam.dist, this.fitDistance(this.camMode) * cam.zoom, speed, dt);
+    this.shrink = damp(this.shrink, this.typingScale(), 10, dt);
+    cam.dist = damp(cam.dist, (this.fitDistance(this.camMode) * cam.zoom) / this.shrink, this.typing ? 8 : speed, dt);
     // In the studio the panel covers part of the screen: move the gift out from under it.
     const studio = this.camMode === 'studio';
-    cam.offY = damp(cam.offY, studio && narrow ? 0.27 : 0, 6, dt);
+    const above = this.typing ? 0.5 - (this.typing.top + this.typing.height * 0.52) / this.height : 0.27;
+    cam.offY = damp(cam.offY, studio && (narrow || this.typing) ? above : 0, this.typing ? 12 : 6, dt);
     cam.offX = damp(cam.offX, studio && !narrow ? 0.23 : 0, 6, dt);
     p.x = damp(p.x, p.tx, 3, dt);
     p.y = damp(p.y, p.ty, 3, dt);

@@ -60,7 +60,7 @@ export default {
     linkError: 'This link isn’t valid. It must start with https:// or http://',
     titleFont: 'Title font', titleSize: 'Title size', small: 'Small', medium: 'Medium', large: 'Large',
     nameFont: 'Name font', pen: 'Pen', marker: 'Marker', likeTitle: 'Same as title',
-    finish: 'Finish', stamp: 'Stamp',
+    finish: 'Finish', stamp: 'Stamp', prevField: 'Previous field', nextField: 'Next field', done: 'Done', backStamp: 'Icon on the back', backStampAuto: 'Matching the card',
     secret: 'Scratch-off secret', secretPh: 'And we’re going back in spring', secretHint: 'Printed on the back, under metallic ink.',
     signature: 'Sign with your finger', signHere: 'Draw your signature or a doodle here', signArea: 'Signature area',
     signHint: 'Without a signature, your handwritten name appears.', clear: 'Clear', signFull: 'The signature is complete',
@@ -125,7 +125,7 @@ export default {
     privacy: 'The message travels inside the link, unencrypted: anyone who has it can read it. Don’t include passwords or sensitive data.',
     long: 'With the photo, the link is very long and some apps may cut it. Check that it opens properly before sending it.',
     local: 'This link only works on this computer. To really share it, create the gift on the published site.',
-    message: '🎁 {to}, I have a gift for you to open. Take your time:', nativeTitle: 'A gift for {to}',
+    message: '{to}, I have a gift for you to open. Take your time:', nativeTitle: 'A gift for {to}',
   },
   gift: {
     to: 'you', from: 'someone', title: 'A gift for you', head: 'For {to}', mark: 'From {from}', pase1: 'Pass for', pase2: 'With love from', pase3: 'Good for one hug',

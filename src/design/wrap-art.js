@@ -102,16 +102,17 @@ export function boardCanvas(e, t, i, r, a = {}) {
   return n;
 }
 
-/** The texts of the lid in black on white: relief and, with skipPhrase, where the foil goes. */
-export function embossCanvas(w, d, ppu, lid, skipPhrase = false) {
+/** The texts of the lid in black on white, for the relief, or white on black, to say where the foil goes. */
+export function embossCanvas(w, d, ppu, lid, foil = false) {
   const canvas = createCanvas(w * ppu, d * ppu);
   const g = canvas.getContext('2d');
-  g.fillStyle = '#fff';
+  g.fillStyle = foil ? '#000' : '#fff';
   g.fillRect(0, 0, canvas.width, canvas.height);
-  g.filter = 'blur(1.5px)';
-  g.fillStyle = '#333';
+  if (!foil) g.filter = 'blur(1.5px)';
+  g.fillStyle = foil ? '#fff' : '#333';
   drawLidMark(g, canvas.width, canvas.height, lid.mark);
-  if (!skipPhrase) drawLidPhrase(g, canvas.width, canvas.height, lid);
+  // A phrase with its own colour is ink, not foil.
+  if (!(foil && lid.phraseColor)) drawLidPhrase(g, canvas.width, canvas.height, lid);
   return canvas;
 }
 

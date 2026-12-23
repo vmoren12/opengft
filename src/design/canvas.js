@@ -242,6 +242,32 @@ export function fitBlock(g, text, { size, font, width, height, leading = 1.25 })
   }
 }
 
+/**
+ * Text pressed into the board: a lit lower lip, the ink, and the shade of the upper edge inside.
+ * paint(g) draws the text with the current fill.
+ */
+export function engrave(g, paint, fill, depth = 3) {
+  const pass = (c, style, d) => {
+    c.save();
+    c.translate(d * 0.45, d);
+    c.fillStyle = style;
+    paint(c);
+    c.restore();
+  };
+  pass(g, 'rgba(255,255,255,0.5)', depth * 0.75);
+  pass(g, fill, 0);
+  for (const d of [depth * 0.5, depth]) {
+    const shade = createCanvas(g.canvas.width, g.canvas.height);
+    const c = shade.getContext('2d');
+    pass(c, '#000', 0);
+    c.globalCompositeOperation = 'destination-out';
+    pass(c, '#000', d);
+    g.globalAlpha = 0.34;
+    g.drawImage(shade, 0, 0);
+    g.globalAlpha = 1;
+  }
+}
+
 /** Draws those lines centred on x, with the block starting at top. */
 export function fillBlock(g, { lines, step }, x, top) {
   lines.forEach((line, i) => g.fillText(line, x, top + (i + 0.5) * step));
